@@ -18,10 +18,18 @@ const {
 test("2026 swag registry contains only currently confirmed drops", () => {
   assert.deepEqual(ARCADE_SWAG_SEASONS, [2026])
   assert.deepEqual(ARCADE_SWAG_TIERS, ["trooper", "ranger", "champion", "legend"])
-  assert.equal(ARCADE_SWAG_DROPS.length, 9)
-  assert.equal(new Set(ARCADE_SWAG_DROPS.map((drop) => drop.id)).size, 9)
+  assert.equal(ARCADE_SWAG_DROPS.length, 10)
+  assert.equal(new Set(ARCADE_SWAG_DROPS.map((drop) => drop.id)).size, 10)
 
-  const polo = ARCADE_SWAG_DROPS[0]
+  const charger = ARCADE_SWAG_DROPS[0]
+  assert.equal(charger.id, "arcade-smart-gan-charger")
+  assert.equal(charger.dropNumber, 10)
+  assert.deepEqual(charger.tiers, ["legend"])
+  assert.equal(charger.sourceUrl, "https://discuss.google.dev/t/swag-drop-the-arcade-smart-gan-charger/421866")
+  assert.equal(charger.features.length, 5)
+  assert.match(charger.revealedOn, /^Reported /)
+
+  const polo = ARCADE_SWAG_DROPS[1]
   assert.equal(polo.id, "arcade-polo-t-shirt")
   assert.equal(polo.dropNumber, 9)
   assert.equal(polo.revealedOnIso, "2026-11-26")
@@ -30,7 +38,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(polo.imageUrl, "https://d2yds90mtvelsl.cloudfront.net/original/4X/6/7/d/67d9da482a5ba8269df4d7c490a3ac65241ff7cf.gif")
   assert.equal(polo.features.length, 2)
 
-  const tumbler = ARCADE_SWAG_DROPS[1]
+  const tumbler = ARCADE_SWAG_DROPS[2]
   assert.equal(tumbler.id, "arcade-vacuum-tumbler")
   assert.equal(tumbler.dropNumber, 8)
   assert.equal(tumbler.revealedOnIso, "2026-11-13")
@@ -39,7 +47,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.match(tumbler.imageUrl, /^https:\/\/d2yds90mtvelsl\.cloudfront\.net\/original\/.*\.gif$/)
   assert.equal(tumbler.features.length, 6)
 
-  const techpack = ARCADE_SWAG_DROPS[2]
+  const techpack = ARCADE_SWAG_DROPS[3]
   assert.equal(techpack.id, "arcade-techpack")
   assert.equal(techpack.dropNumber, 7)
   assert.equal(techpack.revealedOnIso, "2026-11-08")
@@ -48,7 +56,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(techpack.imageUrl, "/images/swag/2026/arcade-techpack.gif")
   assert.equal(techpack.features.length, 7)
 
-  const lumi = ARCADE_SWAG_DROPS[3]
+  const lumi = ARCADE_SWAG_DROPS[4]
   assert.equal(lumi.id, "arcade-lumisnap-magnetic-fill-light")
   assert.equal(lumi.dropNumber, 6)
   assert.equal(lumi.revealedOnIso, "2026-11-03")
@@ -57,14 +65,14 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(lumi.imageUrl, "/images/swag/2026/arcade-lumisnap-magnetic-fill-light.gif")
   assert.equal(lumi.features.length, 5)
 
-  const mug = ARCADE_SWAG_DROPS[4]
+  const mug = ARCADE_SWAG_DROPS[5]
   assert.equal(mug.id, "arcade-magic-mug")
   assert.equal(mug.dropNumber, 5)
   assert.equal(mug.revealedOnIso, "2026-10-23")
   assert.deepEqual(mug.tiers, ["trooper", "ranger"])
   assert.match(mug.sourceUrl, /swag-drop-the-arcade-magic-mug\/407455$/)
 
-  const bottle = ARCADE_SWAG_DROPS[5]
+  const bottle = ARCADE_SWAG_DROPS[6]
   assert.equal(bottle.id, "arcade-travel-bottle")
   assert.equal(bottle.dropNumber, 4)
   assert.equal(bottle.revealedOnIso, "2026-10-16")
@@ -73,7 +81,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(bottle.imageUrl, "/images/swag/2026/arcade-travel-bottle.gif")
   assert.equal(bottle.features.length, 5)
 
-  const popup = ARCADE_SWAG_DROPS[6]
+  const popup = ARCADE_SWAG_DROPS[7]
   assert.equal(popup.id, "arcade-popup-pro")
   assert.equal(popup.dropNumber, 3)
   assert.equal(popup.revealedOnIso, "2026-10-12")
@@ -82,7 +90,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(popup.imageUrl, "/images/swag/2026/arcade-popup-pro.gif")
   assert.equal(popup.features.length, 5)
 
-  const backpack = ARCADE_SWAG_DROPS[7]
+  const backpack = ARCADE_SWAG_DROPS[8]
   assert.equal(backpack.id, "arcade-backpack")
   assert.equal(backpack.season, 2026)
   assert.equal(backpack.dropNumber, 2)
@@ -92,7 +100,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(backpack.imageUrl, "/images/swag/2026/arcade-backpack.gif")
   assert.equal(backpack.features.length, 5)
 
-  const jacket = ARCADE_SWAG_DROPS[8]
+  const jacket = ARCADE_SWAG_DROPS[9]
   assert.equal(jacket.id, "weather-shield-jacket")
   assert.equal(jacket.dropNumber, 1)
   assert.deepEqual(jacket.tiers, ["champion", "legend"])
@@ -102,9 +110,12 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   )
 })
 
-test("every 2026 swag image has a verified local or pinned official GIF source", () => {
+test("every 2026 swag image has a verified local or pinned official GIF source, or a labeled temporary placeholder", () => {
   for (const drop of ARCADE_SWAG_DROPS) {
-    if (drop.id === "arcade-polo-t-shirt") {
+    if (drop.id === "arcade-smart-gan-charger") {
+      assert.equal(drop.imageUrl, "/images/swag/2026/arcade-smart-gan-charger-placeholder.svg")
+      assert.match(readFileSync(new URL("../public" + drop.imageUrl, import.meta.url), "utf8"), /Official artwork pending/)
+    } else if (drop.id === "arcade-polo-t-shirt") {
       assert.equal(drop.imageUrl, "https://d2yds90mtvelsl.cloudfront.net/original/4X/6/7/d/67d9da482a5ba8269df4d7c490a3ac65241ff7cf.gif")
     } else if (drop.id === "arcade-vacuum-tumbler") {
       // The original official Google CDN GIF is used until the binary can be mirrored.
@@ -128,12 +139,12 @@ test("every 2026 swag image has a verified local or pinned official GIF source",
 })
 
 test("swag registry groups confirmed rewards by season and tier", () => {
-  assert.equal(getSwagDropsForSeason(2026).length, 9)
+  assert.equal(getSwagDropsForSeason(2026).length, 10)
   assert.equal(getSwagDropsForSeason(2025).length, 0)
   assert.deepEqual(getSwagDropsForTier("trooper", 2026).map((item) => item.id), ["arcade-polo-t-shirt", "arcade-magic-mug", "arcade-travel-bottle"])
   assert.deepEqual(getSwagDropsForTier("ranger", 2026).map((item) => item.id), ["arcade-polo-t-shirt", "arcade-magic-mug", "arcade-travel-bottle", "arcade-backpack"])
   assert.deepEqual(getSwagDropsForTier("champion", 2026).map((item) => item.id), ["arcade-vacuum-tumbler", "arcade-techpack", "arcade-lumisnap-magnetic-fill-light", "arcade-popup-pro", "weather-shield-jacket"])
-  assert.deepEqual(getSwagDropsForTier("legend", 2026).map((item) => item.id), ["arcade-vacuum-tumbler", "arcade-techpack", "arcade-lumisnap-magnetic-fill-light", "arcade-popup-pro", "weather-shield-jacket"])
+  assert.deepEqual(getSwagDropsForTier("legend", 2026).map((item) => item.id), ["arcade-smart-gan-charger", "arcade-vacuum-tumbler", "arcade-techpack", "arcade-lumisnap-magnetic-fill-light", "arcade-popup-pro", "weather-shield-jacket"])
 })
 
 test("homepage and sitemap expose the season-aware swag experience", () => {
@@ -238,15 +249,15 @@ test("season hub exposes a balanced reward board without hiding tier rewards", (
 })
 
 
-test("2026 Polo T-Shirt is the latest official drop for Trooper and Ranger", () => {
+test("2026 Smart GaN Charger is the latest reported drop and exclusive to Legend", () => {
   const preview = readRepoFile("components/arcade/swag-drops-preview.tsx")
   const seasonPage = readRepoFile("app/swag-drops/2026/page.tsx")
   const detailPage = readRepoFile("app/swag-drops/2026/[slug]/page.tsx")
   const seasonMeta = readRepoFile("components/arcade/swag-seasons.ts")
-  assert.equal(getSwagDropsForSeason(2026)[0]?.id, "arcade-polo-t-shirt")
+  assert.equal(getSwagDropsForSeason(2026)[0]?.id, "arcade-smart-gan-charger")
   assert.equal(getSwagDropsForTier("ranger", 2026).length, 4)
   assert.equal(getSwagDropsForTier("champion", 2026).length, 5)
-  assert.equal(getSwagDropsForTier("legend", 2026).length, 5)
+  assert.equal(getSwagDropsForTier("legend", 2026).length, 6)
   assert.match(preview, /latest\.tiers/)
   assert.doesNotMatch(preview, /Arcade Champion · Arcade Legend/)
   assert.match(seasonPage, /updated=\{latest\?\.revealedOn/)
@@ -255,4 +266,6 @@ test("2026 Polo T-Shirt is the latest official drop for Trooper and Ranger", () 
   assert.match(seasonMeta, /officialPendingRewards: \[\]/)
   assert.match(seasonMeta, /Weather-Shield Jacket, Arcade PopUp Pro, LumiSnap Magnetic Fill Light, Arcade TechPack, and Arcade Vacuum Tumbler are confirmed/)
   assert.match(seasonMeta, /knownMinimumItems: "5\+"/)
+  assert.match(seasonMeta, /The exclusive item is the Arcade Smart GaN Charger/)
+  assert.doesNotMatch(seasonMeta, /officialPendingRewards: \["Legend-only reward"\]/)
 })
