@@ -749,7 +749,20 @@
     "Three Trooper rewards are confirmed: Arcade Travel Bottle, Arcade Magic Mug, and Arcade Polo T-Shirt. Further items remain unrevealed.": "Trooper 보상 3개(Arcade Travel Bottle, Arcade Magic Mug, Arcade Polo T-Shirt)가 확정되었습니다. 나머지는 미공개입니다.",
     "Official minimum: 3 confirmed Trooper rewards. Historical estimate: about 5 items.": "공식 최소 수량: 확정된 Trooper 보상 3개. 과거 기준 추정: 약 5개.",
     "Ranger receives the three confirmed Trooper rewards plus the exclusive Arcade Backpack. Further items remain unrevealed.": "Ranger는 확정된 Trooper 보상 3개와 전용 Arcade Backpack을 받습니다. 나머지는 미공개입니다.",
-    "Official minimum: 4 confirmed Ranger rewards. Historical estimate: about 6 items.": "공식 최소 수량: 확정된 Ranger 보상 4개. 과거 기준 추정: 약 6개."
+    "Official minimum: 4 confirmed Ranger rewards. Historical estimate: about 6 items.": "공식 최소 수량: 확정된 Ranger 보상 4개. 과거 기준 추정: 약 6개.",
+    "The Arcade Smart GaN Charger": "Arcade 스마트 GaN 충전기",
+    "Arcade Smart GaN Charger": "Arcade GaN 충전기",
+    "Reported December 10, 2026": "2026년 12월 10일 보고됨",
+    "A compact 45W USB-C GaN fast charger with an interactive TFT display, announced exclusively for Arcade Legend.": "대화형 TFT 디스플레이를 갖춘 소형 45W USB-C GaN 고속 충전기로, Arcade Legend 전용으로 발표되었습니다.",
+    "45W USB-C fast charging with smart charging protocols": "스마트 충전 프로토콜을 지원하는 45W USB-C 고속 충전",
+    "Interactive TFT display showing real-time wattage and temperature": "실시간 전력과 온도를 표시하는 대화형 TFT 디스플레이",
+    "Switchable display faces": "전환 가능한 화면 디자인",
+    "Compact GaN design with intelligent temperature control": "지능형 온도 제어가 적용된 소형 GaN 설계",
+    "Multi-layered safety protection": "다중 안전 보호",
+    "Legend receives the complete Champion reward family plus one exclusive Legend-only reward. The exclusive item is the Arcade Smart GaN Charger.": "Legend는 Champion 보상 전체와 Legend 전용 보상 1개를 받습니다. 전용 보상은 Arcade 스마트 GaN 충전기입니다.",
+    "Official minimum: 6 items — the five confirmed Champion rewards (including Arcade TechPack and Arcade Vacuum Tumbler) plus the Arcade Smart GaN Charger, exclusive to Legend. Historical estimate: about 7 items, based on the final 2025 Legend package.": "공식 최소 6개: 확정된 Champion 보상 5개(Arcade TechPack 및 Arcade Vacuum Tumbler 포함)와 Legend 전용 Arcade 스마트 GaN 충전기. 2025년 최종 Legend 패키지를 기준으로 약 7개로 추정합니다.",
+    "Six Legend rewards are named, including the exclusive Arcade Smart GaN Charger. Further items, if any, remain unrevealed.": "Legend 보상 6개의 이름이 공개되었으며 전용 Arcade 스마트 GaN 충전기가 포함됩니다. 추가 보상이 있다면 아직 공개되지 않았습니다.",
+    "Officially promised · name not revealed": "공식 예고 · 이름 미공개"
   },
   "dynamic": {
     "memberSince": "가입 시점 {value}",

@@ -749,7 +749,20 @@
     "Three Trooper rewards are confirmed: Arcade Travel Bottle, Arcade Magic Mug, and Arcade Polo T-Shirt. Further items remain unrevealed.": "تأكدت ثلاث جوائز لفئة Trooper: Arcade Travel Bottle وArcade Magic Mug وArcade Polo T-Shirt. لم تُكشف بقية الجوائز بعد.",
     "Official minimum: 3 confirmed Trooper rewards. Historical estimate: about 5 items.": "الحد الأدنى الرسمي: 3 جوائز مؤكدة لفئة Trooper. التقدير التاريخي: نحو 5 قطع.",
     "Ranger receives the three confirmed Trooper rewards plus the exclusive Arcade Backpack. Further items remain unrevealed.": "يحصل Ranger على جوائز Trooper الثلاث المؤكدة وحقيبة Arcade Backpack الحصرية. لم تُكشف بقية الجوائز بعد.",
-    "Official minimum: 4 confirmed Ranger rewards. Historical estimate: about 6 items.": "الحد الأدنى الرسمي: 4 جوائز مؤكدة لفئة Ranger. التقدير التاريخي: نحو 6 قطع."
+    "Official minimum: 4 confirmed Ranger rewards. Historical estimate: about 6 items.": "الحد الأدنى الرسمي: 4 جوائز مؤكدة لفئة Ranger. التقدير التاريخي: نحو 6 قطع.",
+    "The Arcade Smart GaN Charger": "شاحن Arcade الذكي بتقنية GaN",
+    "Arcade Smart GaN Charger": "شاحن Arcade الذكي GaN",
+    "Reported December 10, 2026": "ورد الخبر في 10 ديسمبر 2026",
+    "A compact 45W USB-C GaN fast charger with an interactive TFT display, announced exclusively for Arcade Legend.": "شاحن GaN سريع ومدمج بقدرة 45 واط عبر USB-C مع شاشة TFT تفاعلية، أُعلن عنه حصريًا لفئة Arcade Legend.",
+    "45W USB-C fast charging with smart charging protocols": "شحن سريع عبر USB-C بقدرة 45 واط مع بروتوكولات شحن ذكية",
+    "Interactive TFT display showing real-time wattage and temperature": "شاشة TFT تفاعلية تعرض القدرة ودرجة الحرارة لحظيًا",
+    "Switchable display faces": "واجهات شاشة قابلة للتبديل",
+    "Compact GaN design with intelligent temperature control": "تصميم GaN مدمج مع تحكم ذكي في درجة الحرارة",
+    "Multi-layered safety protection": "حماية أمان متعددة الطبقات",
+    "Legend receives the complete Champion reward family plus one exclusive Legend-only reward. The exclusive item is the Arcade Smart GaN Charger.": "تحصل فئة Legend على جميع مكافآت Champion ومكافأة حصرية واحدة لفئة Legend، وهي شاحن Arcade الذكي بتقنية GaN.",
+    "Official minimum: 6 items — the five confirmed Champion rewards (including Arcade TechPack and Arcade Vacuum Tumbler) plus the Arcade Smart GaN Charger, exclusive to Legend. Historical estimate: about 7 items, based on the final 2025 Legend package.": "الحد الأدنى الرسمي: 6 عناصر — خمس مكافآت Champion مؤكدة (بما فيها Arcade TechPack وArcade Vacuum Tumbler) بالإضافة إلى شاحن Arcade الذكي GaN الحصري لفئة Legend. التقدير التاريخي نحو 7 عناصر، استنادًا إلى حزمة Legend النهائية لعام 2025.",
+    "Six Legend rewards are named, including the exclusive Arcade Smart GaN Charger. Further items, if any, remain unrevealed.": "تم الإعلان عن أسماء ست مكافآت لفئة Legend، بما فيها شاحن Arcade الذكي GaN الحصري. ولم يُكشف عن أي عناصر إضافية إن وجدت.",
+    "Officially promised · name not revealed": "موعود به رسميًا · لم يُكشف عن الاسم"
   },
   "dynamic": {
     "memberSince": "عضو منذ {value}",
