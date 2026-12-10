@@ -30,6 +30,28 @@ export type ArcadeSwagDrop = {
  */
 export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
   {
+    id: "arcade-smart-gan-charger",
+    season: 2026,
+    dropNumber: 10,
+    name: "The Arcade Smart GaN Charger",
+    shortName: "Arcade Smart GaN Charger",
+    // Report received December 10; exact official publication date and artwork await verification.
+    revealedOn: "Reported December 10, 2026",
+    revealedOnIso: "2026-12-10",
+    tiers: ["legend"],
+    imageUrl: "/images/swag/2026/arcade-smart-gan-charger-placeholder.svg",
+    sourceUrl: "https://discuss.google.dev/t/swag-drop-the-arcade-smart-gan-charger/421866",
+    summary:
+      "A compact 45W USB-C GaN fast charger with an interactive TFT display, announced exclusively for Arcade Legend.",
+    features: [
+      "45W USB-C fast charging with smart charging protocols",
+      "Interactive TFT display showing real-time wattage and temperature",
+      "Switchable display faces",
+      "Compact GaN design with intelligent temperature control",
+      "Multi-layered safety protection",
+    ],
+  },
+  {
     id: "arcade-polo-t-shirt",
     season: 2026,
     dropNumber: 9,
