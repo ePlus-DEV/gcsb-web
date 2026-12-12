@@ -46,17 +46,6 @@ const TIER_START_POINTS: Record<ArcadeSwagTier, number> = {
   legend: 120,
 }
 
-const OFFICIAL_UNNAMED_REWARDS: Partial<
-  Record<ArcadeSwagTier, readonly { title: string; note: string }[]>
-> = {
-  legend: [
-    {
-      title: "Legend-only reward",
-      note: "Officially promised for Legend · name not revealed",
-    },
-  ],
-}
-
 const TIER_TONE: Record<
   ArcadeSwagTier,
   { rail: string; badge: string; progress: string }
@@ -115,6 +104,9 @@ export const metadata: Metadata = {
 }
 
 function revealedRelationship(tier: ArcadeSwagTier, drop: ArcadeSwagDrop): string {
+  if (tier === "legend" && drop.tiers.length === 1 && drop.tiers.includes("legend")) {
+    return "Legend-only reward"
+  }
   if (tier === "legend" && drop.tiers.includes("champion")) {
     return "Included with the Champion collection"
   }
@@ -127,7 +119,10 @@ function revealedRelationship(tier: ArcadeSwagTier, drop: ArcadeSwagDrop): strin
 function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
   const meta = SWAG_TIER_META[tier]
   const drops = getSwagDropsForTier(tier, season)
-  const promised = OFFICIAL_UNNAMED_REWARDS[tier] ?? []
+  const promised = meta.officialPendingRewards.map((title) => ({
+    title,
+    note: "Officially promised · name not revealed",
+  }))
   const knownCount = drops.length + promised.length
   const projectedMystery = Math.max(meta.historicalEstimateItems - knownCount, 0)
   const progress = Math.min(

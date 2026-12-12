@@ -121,14 +121,14 @@ export const SWAG_TIER_META: Record<
     pointsLabel: "120+ points",
     slots: 2500,
     rewardRule:
-      "Legend receives the complete Champion reward family plus one exclusive Legend-only reward. The Legend-exclusive item has not been named yet.",
+      "Legend receives the complete Champion reward family plus one exclusive Legend-only reward. The exclusive item is the Arcade Smart GaN Charger.",
     allocationNote:
       "Legend is the highest 2026 prize tier with 2,500 slots. Waterfall applies to prize-slot allocation, not to which swag belongs to a tier.",
     packageRule: "Champion pack + 1 Legend exclusive · historical estimate ≈7 items",
     knownMinimumItems: "6+",
     knownMinimumNote:
-      "Official minimum: 6 items — the five confirmed Champion rewards (including Arcade TechPack and Arcade Vacuum Tumbler) plus one promised Legend-exclusive reward. Historical estimate: about 7 items, based on the final 2025 Legend package.",
-    waitingNote: "Legend-only reward — item name and details have not been revealed yet.",
+      "Official minimum: 6 items — the five confirmed Champion rewards (including Arcade TechPack and Arcade Vacuum Tumbler) plus the Arcade Smart GaN Charger, exclusive to Legend. Historical estimate: about 7 items, based on the final 2025 Legend package.",
+    waitingNote: "Six Legend rewards are named, including the exclusive Arcade Smart GaN Charger. Further items, if any, remain unrevealed.",
     historicalEstimateItems: 7,
     historicalEstimateLabel: "≈7 items",
     historicalEstimateBasis:
@@ -142,7 +142,7 @@ export const SWAG_TIER_META: Record<
       "The Arcade Hoodie",
       "The Arcade Pen Duo",
     ],
-    officialPendingRewards: ["Legend-only reward"],
+    officialPendingRewards: [],
   },
 }
 
