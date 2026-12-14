@@ -1,56 +1,56 @@
 /* Prize-slot history shares Arcade's surface, text and tier colors.
    Variables live on html because Radix dialogs portal directly to body. */
 html {
- --slot-history-surface: #0a1328;
- --slot-history-raised: #0d1931;
- --slot-history-row: #101b33;
- --slot-history-border: rgba(124,92,246,.27);
- --slot-history-outline: rgba(148,163,184,.2);
- --slot-history-text: #f7f9ff;
- --slot-history-muted: #93a4bf;
- --slot-history-accent: #c054ff;
- --slot-history-accent-soft: rgba(139,92,246,.16);
- --slot-history-grid: rgba(148,163,184,.25);
- --slot-history-tooltip: #0d1931;
- --slot-history-shadow: 0 28px 75px rgba(0,0,0,.35);
- --slot-history-success: #4ade80;
- --slot-history-danger: #fda4af;
+ --slot-history-surface: var(--ds-history-surface);
+ --slot-history-raised: var(--ds-history-raised);
+ --slot-history-row: var(--ds-history-row);
+ --slot-history-border: var(--ds-history-border);
+ --slot-history-outline: var(--ds-history-outline);
+ --slot-history-text: var(--ds-history-text);
+ --slot-history-muted: var(--ds-history-muted);
+ --slot-history-accent: var(--ds-history-accent);
+ --slot-history-accent-soft: var(--ds-history-accent-soft);
+ --slot-history-grid: var(--ds-history-grid);
+ --slot-history-tooltip: var(--ds-history-tooltip);
+ --slot-history-shadow: var(--ds-history-shadow);
+ --slot-history-success: var(--ds-history-success);
+ --slot-history-danger: var(--ds-history-danger);
 }
 html.light {
- --slot-history-surface: #fff;
- --slot-history-raised: #eef2ff;
- --slot-history-row: #fff;
- --slot-history-border: rgba(79,70,229,.18);
- --slot-history-outline: rgba(100,116,139,.2);
- --slot-history-text: #172033;
- --slot-history-muted: #64748b;
- --slot-history-accent: #6d28d9;
- --slot-history-accent-soft: rgba(124,58,237,.1);
- --slot-history-grid: rgba(100,116,139,.23);
- --slot-history-tooltip: #fff;
- --slot-history-shadow: 0 20px 70px rgba(51,65,85,.16);
- --slot-history-success: #15803d;
- --slot-history-danger: #be123c;
+ --slot-history-surface: var(--ds-history-surface);
+ --slot-history-raised: var(--ds-history-raised);
+ --slot-history-row: var(--ds-history-row);
+ --slot-history-border: var(--ds-history-border);
+ --slot-history-outline: var(--ds-history-outline);
+ --slot-history-text: var(--ds-history-text);
+ --slot-history-muted: var(--ds-history-muted);
+ --slot-history-accent: var(--ds-history-accent);
+ --slot-history-accent-soft: var(--ds-history-accent-soft);
+ --slot-history-grid: var(--ds-history-grid);
+ --slot-history-tooltip: var(--ds-history-tooltip);
+ --slot-history-shadow: var(--ds-history-shadow);
+ --slot-history-success: var(--ds-history-success);
+ --slot-history-danger: var(--ds-history-danger);
 }
 html[data-season="halloween"] {
- --slot-history-surface: #131126;
- --slot-history-raised: #19172f;
- --slot-history-row: #19172f;
- --slot-history-border: rgba(255,173,102,.23);
- --slot-history-outline: rgba(255,173,102,.23);
- --slot-history-accent: #ffad66;
- --slot-history-accent-soft: rgba(255,138,31,.09);
- --slot-history-tooltip: #19172f;
+ --slot-history-surface: var(--ds-history-surface);
+ --slot-history-raised: var(--ds-history-raised);
+ --slot-history-row: var(--ds-history-row);
+ --slot-history-border: var(--ds-history-border);
+ --slot-history-outline: var(--ds-history-outline);
+ --slot-history-accent: var(--ds-history-accent);
+ --slot-history-accent-soft: var(--ds-history-accent-soft);
+ --slot-history-tooltip: var(--ds-history-tooltip);
 }
 html.light[data-season="halloween"] {
- --slot-history-surface: #fffcf8;
- --slot-history-raised: #fff7ed;
- --slot-history-row: #fff7ed;
- --slot-history-border: rgba(154,52,18,.23);
- --slot-history-outline: rgba(154,52,18,.23);
- --slot-history-accent: #9a3412;
- --slot-history-accent-soft: rgba(234,88,12,.07);
- --slot-history-tooltip: #fffcf8;
+ --slot-history-surface: var(--ds-history-surface);
+ --slot-history-raised: var(--ds-history-raised);
+ --slot-history-row: var(--ds-history-row);
+ --slot-history-border: var(--ds-history-border);
+ --slot-history-outline: var(--ds-history-outline);
+ --slot-history-accent: var(--ds-history-accent);
+ --slot-history-accent-soft: var(--ds-history-accent-soft);
+ --slot-history-tooltip: var(--ds-history-tooltip);
 }
 
 .tier-history-under-empty{position:relative;z-index:1;width:min(1280px,calc(100% - 40px));margin:10px auto 0}

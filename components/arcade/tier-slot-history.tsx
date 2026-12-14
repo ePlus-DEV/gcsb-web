@@ -106,19 +106,19 @@ export function SlotChangeBadge({
 const PERIODS: SlotPeriod[] = ["7d", "14d", "21d", "30d"]
 
 const DISPLAY_TIERS = [
-  { key: "trooper", name: "Trooper", points: 50, color: "#2f80ff" },
-  { key: "ranger", name: "Ranger", points: 75, color: "#2fd17d" },
-  { key: "champion", name: "Champion", points: 95, color: "#ff9f1c" },
-  { key: "legend", name: "Legend", points: 120, color: "#c054ff" },
+  { key: "trooper", name: "Trooper", points: 50, color: "#2f80ff" }, // design-color-exception: fixed categorical tier color shared by chart and legend
+  { key: "ranger", name: "Ranger", points: 75, color: "#2fd17d" }, // design-color-exception: fixed categorical tier color shared by chart and legend
+  { key: "champion", name: "Champion", points: 95, color: "#ff9f1c" }, // design-color-exception: fixed categorical tier color shared by chart and legend
+  { key: "legend", name: "Legend", points: 120, color: "#c054ff" }, // design-color-exception: fixed categorical tier color shared by chart and legend
 ] as const
 type TierKey = typeof DISPLAY_TIERS[number]["key"]
 const ALL_TIERS: TierKey[] = DISPLAY_TIERS.map((tier) => tier.key)
 
 const chartConfig = {
-  trooper: { label: "Trooper", color: "#2f80ff" },
-  ranger: { label: "Ranger", color: "#2fd17d" },
-  champion: { label: "Champion", color: "#ff9f1c" },
-  legend: { label: "Legend", color: "#c054ff" },
+  trooper: { label: "Trooper", color: "#2f80ff" }, // design-color-exception: fixed categorical tier color shared by chart and legend
+  ranger: { label: "Ranger", color: "#2fd17d" }, // design-color-exception: fixed categorical tier color shared by chart and legend
+  champion: { label: "Champion", color: "#ff9f1c" }, // design-color-exception: fixed categorical tier color shared by chart and legend
+  legend: { label: "Legend", color: "#c054ff" }, // design-color-exception: fixed categorical tier color shared by chart and legend
 } satisfies ChartConfig
 
 function shortDate(value: string, locale: WebsiteLocale): string {

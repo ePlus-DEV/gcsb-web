@@ -164,11 +164,11 @@
 
 /* Long explanations are optional, so the phone sheet keeps the score summary
    compact. All copy remains available and keyboard-accessible on expansion. */
-.point-history-explanation { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(148,163,184,.20); }
-.point-history-explanation summary { padding: 7px 2px; color: #c4b5fd; font-size: .75rem; font-weight: 750; cursor: pointer; }
-.point-history-explanation summary:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; border-radius: 4px; }
+.point-history-explanation { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ds-point-history-explanation-border); }
+.point-history-explanation summary { padding: 7px 2px; color: var(--ds-point-history-explanation-ink); font-size: .75rem; font-weight: 750; cursor: pointer; }
+.point-history-explanation summary:focus-visible { outline: 2px solid var(--ds-point-history-explanation-focus); outline-offset: 2px; border-radius: 4px; }
 .point-history-explanation[open] summary { margin-bottom: 5px; }
-.point-history-portal.is-light .point-history-explanation summary { color: #6d28d9; }
+.point-history-portal.is-light .point-history-explanation summary { color: var(--ds-point-history-explanation-ink-2); }
 .point-history-popover-body { min-width: 0; }
 
 /* Mobile: an anchored sheet with a dim scrim and safe-area padding. */
@@ -194,7 +194,7 @@
   .point-history-popover-header {
     position: relative; top: auto; z-index: 2; flex: 0 0 auto;
     margin: 0; padding: 15px 16px 12px;
-    border-bottom: 1px solid rgba(148,163,184,.18);
+    border-bottom: 1px solid var(--ds-point-history-popover-header-border);
     background: inherit;
   }
   .point-history-popover-header h3 { min-width: 0; overflow-wrap: anywhere; }

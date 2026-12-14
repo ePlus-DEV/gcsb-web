@@ -89,3 +89,7 @@ The rollout is in `app/styles/design-adoption.css`, imported **after** legacy pa
 - Category and semantic exceptions: tier rank colors, chart legends, earned badge art, provider imagery, completion/success/warning/danger state colors.
 
 This is **not** a whole-site migration of legacy colors. Existing route-specific CSS may still include older hardcoded values. Subsequent PRs should progressively replace those literals with semantic tokens, use browser contrast checks, and avoid changing the locked logo. Run `node scripts/verify-semantic-ui.mjs` after building the static site for smoke verification.
+
+## Home / Dashboard route adoption (PR #108)
+
+The approved landing mockup keeps its exact gradient stops, shadows, illustration and surface colors as component-role tokens (`--ds-home-*`). The new program details, point history, mobile navigation and Dashboard additions also use scoped semantic-role tokens. The existing `--slot-history-*` names alias the canonical `--ds-history-*` palette on `html`, including Halloween and light mode, so portaled dialogs inherit the same values. These tokens preserve the reviewed appearance during this migration; use the core `--ds-*` roles for future UI instead of creating one-off colors. Fixed tier-chart series and legend colors remain explicitly annotated categorical exceptions.
