@@ -1,0 +1,36 @@
+name: Mirror original 2026 swag GIFs
+on:
+  push:
+    branches:
+      - fix/official-2026-swag-artwork
+    paths:
+      - .github/workflows/mirror-swag-2026.yml
+      - scripts/sync-swag-2026-artwork.mjs
+      - scripts/swag-2026-originals.json
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/official-2026-swag-artwork
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download original files and verify hashes
+        run: node scripts/sync-swag-2026-artwork.mjs
+      - name: Commit verified images to PR branch
+        run: |
+          set -euo pipefail
+          git add -- public/images/swag/2026/*.gif
+          if git diff --cached --quiet; then
+            echo "All original GIFs already committed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(swag): vendor verified original 2026 forum GIFs"
+          git push origin HEAD:refs/heads/fix/official-2026-swag-artwork
