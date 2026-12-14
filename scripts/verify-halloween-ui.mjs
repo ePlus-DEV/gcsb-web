@@ -130,21 +130,35 @@ try {
       const root = getComputedStyle(document.documentElement)
       const main = document.querySelector(".dashboard-guest-start .tier-trends-trigger")
       const dialog = document.querySelector(".tier-trends-dialog")
-      const token = key => root.getPropertyValue(key).trim()
-      return {
-        triggerBackground: getComputedStyle(main).backgroundColor,
-        dialogBackground: getComputedStyle(dialog).backgroundColor,
-        expectedTrigger: token("--slot-history-raised"),
-        expectedDialog: token("--slot-history-surface"),
-        dialogText: getComputedStyle(dialog).color,
+      // Let the same browser normalize CSS colors, including shorthand HEX
+      // (#fff), full HEX, rgb(), and other supported CSS color syntaxes.
+      const probe = document.createElement("span")
+      probe.hidden = true
+      document.body.appendChild(probe)
+      const tokenColor = key => {
+        const value = root.getPropertyValue(key).trim()
+        if (!value || !CSS.supports("color", value)) {
+          throw new Error(`Invalid or missing Arcade color token ${key}: ${value}`)
+        }
+        probe.style.color = value
+        return getComputedStyle(probe).color
+      }
+      try {
+        return {
+          triggerBackground: getComputedStyle(main).backgroundColor,
+          dialogBackground: getComputedStyle(dialog).backgroundColor,
+          expectedTrigger: tokenColor("--slot-history-raised"),
+          expectedDialog: tokenColor("--slot-history-surface"),
+          dialogText: getComputedStyle(dialog).color,
+          expectedText: tokenColor("--slot-history-text"),
+        }
+      } finally {
+        probe.remove()
       }
     })
-    const toRgb = hex => {
-      const n = hex.replace("#", "")
-      return "rgb(" + [0, 2, 4].map(i => Number.parseInt(n.slice(i, i + 2), 16)).join(", ") + ")"
-    }
-    assert.equal(historyColors.triggerBackground, toRgb(historyColors.expectedTrigger), theme + ": history trigger follows Arcade palette")
-    assert.equal(historyColors.dialogBackground, toRgb(historyColors.expectedDialog), theme + ": portaled history dialog follows Arcade palette")
+    assert.equal(historyColors.triggerBackground, historyColors.expectedTrigger, theme + ": history trigger follows Arcade palette")
+    assert.equal(historyColors.dialogBackground, historyColors.expectedDialog, theme + ": portaled history dialog follows Arcade palette")
+    assert.equal(historyColors.dialogText, historyColors.expectedText, theme + ": portaled history dialog text follows Arcade palette")
     await page.keyboard.press("Escape")
     await modal.waitFor({ state: "hidden" })
     assert.equal(geometry.overflow, false)
