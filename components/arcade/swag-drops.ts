@@ -25,6 +25,7 @@ export type ArcadeSwagDrop = {
 
 /**
  * Confirmed Google Skills Arcade swag only.
+ * imageUrl is a repository-local, byte-for-byte copy of the official GIF.
  * Keep unrevealed items out of this list so the UI never mixes prior-season
  * rewards or speculation with Google's current announcements.
  */
@@ -35,11 +36,10 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     dropNumber: 10,
     name: "The Arcade Smart GaN Charger",
     shortName: "Arcade Smart GaN Charger",
-    // Report received December 10; exact official publication date and artwork await verification.
-    revealedOn: "Reported December 10, 2026",
+    revealedOn: "December 10, 2026",
     revealedOnIso: "2026-12-10",
     tiers: ["legend"],
-    imageUrl: "/images/swag/2026/arcade-smart-gan-charger-placeholder.svg",
+    imageUrl: "/images/swag/2026/arcade-smart-gan-charger.gif",
     sourceUrl: "https://discuss.google.dev/t/swag-drop-the-arcade-smart-gan-charger/421866",
     summary:
       "A compact 45W USB-C GaN fast charger with an interactive TFT display, announced exclusively for Arcade Legend.",
@@ -61,7 +61,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-11-26",
     tiers: ["trooper", "ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/6/7/d/67d9da482a5ba8269df4d7c490a3ac65241ff7cf.gif",
+      "/images/swag/2026/arcade-polo-t-shirt.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-polo-t-shirt/417386",
     summary:
@@ -81,7 +81,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-11-13",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/3/b/9/3b9a15d8be3062b9f8a248a07ff4c76cd2bce713.gif",
+      "/images/swag/2026/arcade-vacuum-tumbler.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-vacuum-tumbler/413540",
     summary:

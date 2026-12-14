@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import assert from "node:assert/strict"
 import test from "node:test"
 import {
@@ -27,7 +28,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.deepEqual(charger.tiers, ["legend"])
   assert.equal(charger.sourceUrl, "https://discuss.google.dev/t/swag-drop-the-arcade-smart-gan-charger/421866")
   assert.equal(charger.features.length, 5)
-  assert.match(charger.revealedOn, /^Reported /)
+  assert.equal(charger.revealedOn, "December 10, 2026")
 
   const polo = ARCADE_SWAG_DROPS[1]
   assert.equal(polo.id, "arcade-polo-t-shirt")
@@ -35,7 +36,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(polo.revealedOnIso, "2026-11-26")
   assert.deepEqual(polo.tiers, ["trooper", "ranger"])
   assert.equal(polo.sourceUrl, "https://discuss.google.dev/t/swag-drop-the-arcade-polo-t-shirt/417386")
-  assert.equal(polo.imageUrl, "https://d2yds90mtvelsl.cloudfront.net/original/4X/6/7/d/67d9da482a5ba8269df4d7c490a3ac65241ff7cf.gif")
+  assert.equal(polo.imageUrl, "/images/swag/2026/arcade-polo-t-shirt.gif")
   assert.equal(polo.features.length, 2)
 
   const tumbler = ARCADE_SWAG_DROPS[2]
@@ -44,7 +45,7 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   assert.equal(tumbler.revealedOnIso, "2026-11-13")
   assert.deepEqual(tumbler.tiers, ["champion", "legend"])
   assert.match(tumbler.sourceUrl, /swag-drop-the-arcade-vacuum-tumbler\/413540$/)
-  assert.match(tumbler.imageUrl, /^https:\/\/d2yds90mtvelsl\.cloudfront\.net\/original\/.*\.gif$/)
+  assert.equal(tumbler.imageUrl, "/images/swag/2026/arcade-vacuum-tumbler.gif")
   assert.equal(tumbler.features.length, 6)
 
   const techpack = ARCADE_SWAG_DROPS[3]
@@ -110,27 +111,20 @@ test("2026 swag registry contains only currently confirmed drops", () => {
   )
 })
 
-test("every 2026 swag image has a verified local or pinned official GIF source, or a labeled temporary placeholder", () => {
+test("every 2026 swag image is a byte-for-byte local copy of its official forum GIF", () => {
+  const originals = JSON.parse(readRepoFile("scripts/swag-2026-originals.json"))
+  assert.equal(originals.length, ARCADE_SWAG_DROPS.length)
+  assert.equal(new Set(originals.map(item => item.id)).size, ARCADE_SWAG_DROPS.length)
   for (const drop of ARCADE_SWAG_DROPS) {
-    if (drop.id === "arcade-smart-gan-charger") {
-      assert.equal(drop.imageUrl, "/images/swag/2026/arcade-smart-gan-charger-placeholder.svg")
-      assert.match(readFileSync(new URL("../public" + drop.imageUrl, import.meta.url), "utf8"), /Official artwork pending/)
-    } else if (drop.id === "arcade-polo-t-shirt") {
-      assert.equal(drop.imageUrl, "https://d2yds90mtvelsl.cloudfront.net/original/4X/6/7/d/67d9da482a5ba8269df4d7c490a3ac65241ff7cf.gif")
-    } else if (drop.id === "arcade-vacuum-tumbler") {
-      // The original official Google CDN GIF is used until the binary can be mirrored.
-      assert.equal(
-        drop.imageUrl,
-        "https://d2yds90mtvelsl.cloudfront.net/original/4X/3/b/9/3b9a15d8be3062b9f8a248a07ff4c76cd2bce713.gif",
-      )
-    } else {
-      const expectedImageUrl = "/images/swag/2026/" + drop.id + ".gif"
-      assert.equal(drop.imageUrl, expectedImageUrl, drop.id + " must use a local asset")
-      const bytes = readFileSync(new URL("../public" + expectedImageUrl, import.meta.url))
-      assert.ok(bytes.length > 100, drop.id + " must have non-empty image bytes")
-      assert.match(bytes.subarray(0, 6).toString("ascii"), /^GIF(?:87a|89a)$/, drop.id)
-    }
-    assert.match(drop.sourceUrl, /^https:\/\/discuss\.google\.dev\//)
+    const original = originals.find(item => item.id === drop.id)
+    assert.ok(original, drop.id)
+    assert.equal(drop.sourceUrl, original.sourceUrl)
+    assert.equal(drop.imageUrl, "/images/swag/2026/" + drop.id + ".gif")
+    const expected = original.imageUrl.match(/^https:\/\/d2yds90mtvelsl\.cloudfront\.net\/original\/4X\/(?:[0-9a-f]\/){3}([0-9a-f]{40})\.gif$/)?.[1]
+    assert.ok(expected, drop.id + " must have a pinned original forum GIF")
+    const bytes = readFileSync(new URL("../public" + drop.imageUrl, import.meta.url))
+    assert.match(bytes.subarray(0, 6).toString("ascii"), /^GIF(?:87a|89a)$/, drop.id)
+    assert.equal(createHash("sha1").update(bytes).digest("hex"), expected, drop.id)
   }
 
   const artwork = readRepoFile("components/arcade/swag-artwork.tsx")
@@ -249,7 +243,7 @@ test("season hub exposes a balanced reward board without hiding tier rewards", (
 })
 
 
-test("2026 Smart GaN Charger is the latest reported drop and exclusive to Legend", () => {
+test("2026 Smart GaN Charger is the latest confirmed drop and exclusive to Legend", () => {
   const preview = readRepoFile("components/arcade/swag-drops-preview.tsx")
   const seasonPage = readRepoFile("app/swag-drops/2026/page.tsx")
   const detailPage = readRepoFile("app/swag-drops/2026/[slug]/page.tsx")
