@@ -25,7 +25,7 @@ export type ArcadeSwagDrop = {
 
 /**
  * Confirmed Google Skills Arcade swag only.
- * imageUrl is the original GIF linked from the first post of sourceUrl.
+ * imageUrl is a repository-local, byte-for-byte copy of the official GIF.
  * Keep unrevealed items out of this list so the UI never mixes prior-season
  * rewards or speculation with Google's current announcements.
  */
@@ -39,7 +39,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOn: "December 10, 2026",
     revealedOnIso: "2026-12-10",
     tiers: ["legend"],
-    imageUrl: "https://d2yds90mtvelsl.cloudfront.net/original/4X/e/7/f/e7f092b1233f9f9c05ab08ef9dbda97778cfc413.gif",
+    imageUrl: "/images/swag/2026/arcade-smart-gan-charger.gif",
     sourceUrl: "https://discuss.google.dev/t/swag-drop-the-arcade-smart-gan-charger/421866",
     summary:
       "A compact 45W USB-C GaN fast charger with an interactive TFT display, announced exclusively for Arcade Legend.",
@@ -61,7 +61,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-11-26",
     tiers: ["trooper", "ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/6/7/d/67d9da482a5ba8269df4d7c490a3ac65241ff7cf.gif",
+      "/images/swag/2026/arcade-polo-t-shirt.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-polo-t-shirt/417386",
     summary:
@@ -81,7 +81,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-11-13",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/3/b/9/3b9a15d8be3062b9f8a248a07ff4c76cd2bce713.gif",
+      "/images/swag/2026/arcade-vacuum-tumbler.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-vacuum-tumbler/413540",
     summary:
@@ -105,7 +105,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-11-08",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/4/6/b/46bc2a799b8ad6f88d9a85dc67bc6719442e8f33.gif",
+      "/images/swag/2026/arcade-techpack.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-techpack/411969",
     summary:
@@ -130,7 +130,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-11-03",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/e/9/1/e9120cb45a31b91d976db2cdc4cadb946ea675a0.gif",
+      "/images/swag/2026/arcade-lumisnap-magnetic-fill-light.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-lumisnap-magnetic-fill-light/410531",
     summary:
@@ -153,7 +153,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-10-23",
     tiers: ["trooper", "ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/2/2/b/22b7a2ac687639f64d04814af4c83e172cfb2559.gif",
+      "/images/swag/2026/arcade-magic-mug.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-magic-mug/407455",
     summary:
@@ -175,7 +175,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-10-16",
     tiers: ["trooper", "ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/8/b/1/8b1605e269e35c0d327d7fdcb73b1ac6ff5f7a78.gif",
+      "/images/swag/2026/arcade-travel-bottle.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-travel-bottle/405316",
     summary:
@@ -198,7 +198,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-10-12",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/b/9/a/b9a415d139fc73264ef112d2daeedb1fddd718ce.gif",
+      "/images/swag/2026/arcade-popup-pro.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-popup-pro/403522",
     summary:
@@ -221,7 +221,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-09-24",
     tiers: ["ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/c/4/8/c48e27878cf37a9368b63e7f8ba5e28eae209f30.gif",
+      "/images/swag/2026/arcade-backpack.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-backpack/399232",
     summary:
@@ -244,7 +244,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-09-15",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/c/d/1/cd1f29603f7b53e485bede1ff9044751ae1ee722.gif",
+      "/images/swag/2026/weather-shield-jacket.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-weather-shield-jacket/397353",
     summary:
