@@ -26,23 +26,30 @@ jobs:
           cache: yarn
 
       - name: Install dependencies
+        id: dependencies
         run: yarn install --frozen-lockfile --non-interactive
 
       - name: Enforce new design colors
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         env:
           DESIGN_COLOR_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}
         run: node scripts/design-color-guard.mjs --base "$DESIGN_COLOR_BASE"
 
       - name: Unit tests
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: yarn test:unit
 
       - name: Type check
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: yarn typecheck
 
       - name: Lint
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: yarn lint
 
       - name: Build production static site
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        id: static-build
         env:
           NEXT_STATIC_EXPORT: "true"
           NEXT_PUBLIC_BASE_PATH: ""
@@ -51,17 +58,47 @@ jobs:
         run: yarn build
 
       - name: Verify prerendered SEO HTML
+        if: ${{ !cancelled() && steps.static-build.outcome == 'success' }}
         run: node scripts/verify-seo-export.mjs
 
+      - name: Install Playwright Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.static-build.outcome == 'success' }}
+        run: yarn playwright install --with-deps chromium
+
+      # Run every independent browser suite after a successful build/install,
+      # even if another suite fails. Each failed step still fails this job.
       - name: Verify seasonal UI in a browser
-        run: |
-          yarn playwright install --with-deps chromium
-          node scripts/verify-halloween-ui.mjs
-          node scripts/verify-guest-discovery.mjs
-          node scripts/verify-swag-theme.mjs
-          node scripts/verify-semantic-ui.mjs
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-halloween-ui.mjs
+
+      - name: Verify guest discovery
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-guest-discovery.mjs
+
+      - name: Verify Swag theme
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-swag-theme.mjs
+
+      - name: Verify semantic UI palette
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-semantic-ui.mjs
+
+      - name: Validate approved Home design and capture PC/mobile screenshots
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-landing-reference.mjs
+
+      - name: Upload visual review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-home-pc-mobile
+          path: artifacts/landing-reference/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Verify default Google Analytics and cookie notice
+        if: ${{ !cancelled() && steps.static-build.outcome == 'success' }}
         run: |
           node scripts/verify-google-analytics-html.mjs \
             out/index.html \
