@@ -25,10 +25,124 @@ export type ArcadeSwagDrop = {
 
 /**
  * Confirmed Google Skills Arcade swag only.
+ * imageUrl is a repository-local, byte-for-byte copy of the official GIF.
  * Keep unrevealed items out of this list so the UI never mixes prior-season
  * rewards or speculation with Google's current announcements.
  */
 export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
+  {
+    id: "arcade-smart-gan-charger",
+    season: 2026,
+    dropNumber: 10,
+    name: "The Arcade Smart GaN Charger",
+    shortName: "Arcade Smart GaN Charger",
+    revealedOn: "December 10, 2026",
+    revealedOnIso: "2026-12-10",
+    tiers: ["legend"],
+    imageUrl: "/images/swag/2026/arcade-smart-gan-charger.gif",
+    sourceUrl: "https://discuss.google.dev/t/swag-drop-the-arcade-smart-gan-charger/421866",
+    summary:
+      "A compact 45W USB-C GaN fast charger with an interactive TFT display, announced exclusively for Arcade Legend.",
+    features: [
+      "45W USB-C fast charging with smart charging protocols",
+      "Interactive TFT display showing real-time wattage and temperature",
+      "Switchable display faces",
+      "Compact GaN design with intelligent temperature control",
+      "Multi-layered safety protection",
+    ],
+  },
+  {
+    id: "arcade-polo-t-shirt",
+    season: 2026,
+    dropNumber: 9,
+    name: "The Arcade Polo T-Shirt",
+    shortName: "Arcade Polo T-Shirt",
+    revealedOn: "November 26, 2026",
+    revealedOnIso: "2026-11-26",
+    tiers: ["trooper", "ranger"],
+    imageUrl:
+      "/images/swag/2026/arcade-polo-t-shirt.gif",
+    sourceUrl:
+      "https://discuss.google.dev/t/swag-drop-the-arcade-polo-t-shirt/417386",
+    summary:
+      "A classic black polo with Google Cloud branding, confirmed for Arcade Trooper and Ranger.",
+    features: [
+      "Soft, breathable fabric for long sessions",
+      "Classic black polo with the Google Cloud logo",
+    ],
+  },
+  {
+    id: "arcade-vacuum-tumbler",
+    season: 2026,
+    dropNumber: 8,
+    name: "The Arcade Vacuum Tumbler",
+    shortName: "Arcade Vacuum Tumbler",
+    revealedOn: "November 13, 2026",
+    revealedOnIso: "2026-11-13",
+    tiers: ["champion", "legend"],
+    imageUrl:
+      "/images/swag/2026/arcade-vacuum-tumbler.gif",
+    sourceUrl:
+      "https://discuss.google.dev/t/swag-drop-the-arcade-vacuum-tumbler/413540",
+    summary:
+      "A 680 ml (23 oz) matte-black insulated tumbler made from food-grade 304 stainless steel, confirmed for Arcade Champion and Legend.",
+    features: [
+      "680 ml (23 oz) capacity with official Google Cloud branding and a matte-black powder-coated finish",
+      "Food-grade 304 stainless steel, BPA-free construction",
+      "Double-wall vacuum insulation designed to keep drinks cold for up to 24 hours",
+      "Leak-resistant seal and convenient straw lid",
+      "Scratch-resistant exterior suited to daily travel",
+      "Detachable anti-slip rubber boot that protects desks and fits more car cup holders when removed",
+    ],
+  },
+  {
+    id: "arcade-techpack",
+    season: 2026,
+    dropNumber: 7,
+    name: "The Arcade TechPack",
+    shortName: "Arcade TechPack",
+    revealedOn: "November 8, 2026",
+    revealedOnIso: "2026-11-08",
+    tiers: ["champion", "legend"],
+    imageUrl:
+      "/images/swag/2026/arcade-techpack.gif",
+    sourceUrl:
+      "https://discuss.google.dev/t/swag-drop-the-arcade-techpack/411969",
+    summary:
+      "A weather-resistant 21 L tech backpack with a 15.6-inch laptop compartment and 180° opening, confirmed for Arcade Champion and Legend.",
+    features: [
+      "Microfiber-lined padded compartment with dual elastic straps for laptops and tablets up to 15.6 inches",
+      "180° clamshell zip opening with a quick-release magnetic flap",
+      "Integrated slip pockets, pen loops, and a snap-tab key leash",
+      "Two expandable side pockets for a water bottle or umbrella",
+      "Weather-resistant matte shell with 21 L storage capacity",
+      "Breathable 3D honeycomb back, contoured shoulder straps, and a trolley sleeve",
+      "Embossed Google Cloud wordmark, front badge, and shoulder-strap silicone emblem",
+    ],
+  },
+  {
+    id: "arcade-lumisnap-magnetic-fill-light",
+    season: 2026,
+    dropNumber: 6,
+    name: "The Arcade LumiSnap Magnetic Fill Light",
+    shortName: "Arcade LumiSnap Magnetic Fill Light",
+    revealedOn: "November 3, 2026",
+    revealedOnIso: "2026-11-03",
+    tiers: ["champion", "legend"],
+    imageUrl:
+      "/images/swag/2026/arcade-lumisnap-magnetic-fill-light.gif",
+    sourceUrl:
+      "https://discuss.google.dev/t/swag-drop-the-arcade-lumisnap-magnetic-fill-light/410531",
+    summary:
+      "A pocket-sized magnetic fill light with adjustable color temperature and a folding phone stand, confirmed for the Arcade Champion and Legend tiers.",
+    features: [
+      "Three color temperatures (warm, neutral, and cool) with adjustable brightness",
+      "MagSafe-ready mounting, plus an adhesive magnetic ring for other phones",
+      "360° rotating hinge and 45 mm extendable arm for front or rear cameras",
+      "Integrated framing mirror and fold-out desk stand",
+      "Rechargeable 800 mAh battery with USB-C to USB-C charging cable",
+    ],
+  },
   {
     id: "arcade-magic-mug",
     season: 2026,
@@ -39,7 +153,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-10-23",
     tiers: ["trooper", "ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/2/2/b/22b7a2ac687639f64d04814af4c83e172cfb2559.gif",
+      "/images/swag/2026/arcade-magic-mug.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-magic-mug/407455",
     summary:
@@ -61,7 +175,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-10-16",
     tiers: ["trooper", "ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/8/b/1/8b1605e269e35c0d327d7fdcb73b1ac6ff5f7a78.gif",
+      "/images/swag/2026/arcade-travel-bottle.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-travel-bottle/405316",
     summary:
@@ -84,7 +198,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-10-12",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/b/9/a/b9a415d139fc73264ef112d2daeedb1fddd718ce.gif",
+      "/images/swag/2026/arcade-popup-pro.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-popup-pro/403522",
     summary:
@@ -107,7 +221,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-09-24",
     tiers: ["ranger"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/c/4/8/c48e27878cf37a9368b63e7f8ba5e28eae209f30.gif",
+      "/images/swag/2026/arcade-backpack.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-backpack/399232",
     summary:
@@ -130,7 +244,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     revealedOnIso: "2026-09-15",
     tiers: ["champion", "legend"],
     imageUrl:
-      "https://d2yds90mtvelsl.cloudfront.net/original/4X/c/d/1/cd1f29603f7b53e485bede1ff9044751ae1ee722.gif",
+      "/images/swag/2026/weather-shield-jacket.gif",
     sourceUrl:
       "https://discuss.google.dev/t/swag-drop-the-arcade-weather-shield-jacket/397353",
     summary:

@@ -37,6 +37,10 @@ import "./styles/arcade-ui.css"
 import "./styles/interface-refresh.css"
 import "./styles/route-layout.css"
 import "./styles/home-introduction.css"
+import "./styles/design-tokens.css"
+import "./styles/facilitator-bonus-milestone.css"
+import "./styles/swag-theme.css"
+import "./styles/design-adoption.css"
 
 const arcadeRequestDedupeBootstrap = readFileSync(
   path.join(process.cwd(), "scripts", "arcade-request-dedupe.js"),

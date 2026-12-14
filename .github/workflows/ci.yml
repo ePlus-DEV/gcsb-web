@@ -10,12 +10,14 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 supports Ubuntu 24.04; ubuntu-latest can move to newer images.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -25,6 +27,11 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Enforce new design colors
+        env:
+          DESIGN_COLOR_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}
+        run: node scripts/design-color-guard.mjs --base "$DESIGN_COLOR_BASE"
 
       - name: Unit tests
         run: yarn test:unit
@@ -51,6 +58,8 @@ jobs:
           yarn playwright install --with-deps chromium
           node scripts/verify-halloween-ui.mjs
           node scripts/verify-guest-discovery.mjs
+          node scripts/verify-swag-theme.mjs
+          node scripts/verify-semantic-ui.mjs
 
       - name: Validate approved Home design and capture PC/mobile screenshots
         run: node scripts/verify-landing-reference.mjs
