@@ -7,7 +7,7 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}),
 })
 const routes = [
-  { path: "", primary: ".arcade-dashboard-page .analyze-button" },
+  { path: "dashboard/", primary: ".arcade-dashboard-page .analyze-button" },
   { path: "swag-drops/2026/", primary: ".swag-season-page .swag-action-primary" },
 ]
 let checks = 0

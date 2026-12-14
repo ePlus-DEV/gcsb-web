@@ -380,9 +380,35 @@ try {
     const page = await context.newPage()
     await page.route("https://**/*", (route) => route.abort())
     await page.goto(`${base}dashboard/`)
-    await page.locator(".show-all-badges").waitFor({ state: "visible" })
-    await page.locator(".show-all-badges").click()
-    assert.equal(await page.locator(".earned-badge").count(), 64, `${width}: expanded badge count`)
+    // The product intentionally loads eight badges per click, not all 64.
+    const loadMore = page.locator(".show-all-badges")
+    const badges = page.locator(".earned-badge")
+    const search = page.locator(".badge-search-input")
+    const waitForBadgeCount = async (expected) => {
+      await page.waitForFunction(count => document.querySelectorAll(".earned-badge").length === count, expected)
+      assert.equal(await badges.count(), expected, `${width}: visible badge count`)
+    }
+    await loadMore.waitFor({ state: "visible" })
+    const consent = page.locator(".cookie-consent-button")
+    await consent.waitFor({ state: "visible", timeout: 2000 }).catch(() => {})
+    if (await consent.isVisible()) await consent.click()
+    await waitForBadgeCount(8)
+    await loadMore.click()
+    await waitForBadgeCount(16)
+    await search.fill("Regression badge 64")
+    await waitForBadgeCount(1)
+    assert.equal(await badges.first().locator("h3").innerText(), "Regression badge 64")
+    await loadMore.waitFor({ state: "hidden" })
+    await search.fill("Badge not in this profile")
+    await waitForBadgeCount(0)
+    await page.locator(".empty-badge-state").waitFor({ state: "visible" })
+    await page.locator(".clear-badge-search").click()
+    await waitForBadgeCount(8)
+    for (let count = 16; count <= 64; count += 8) {
+      await loadMore.click()
+      await waitForBadgeCount(count)
+    }
+    await loadMore.waitFor({ state: "hidden" })
 
     await page.evaluate(() => {
       const grid = document.querySelector(".dashboard-primary-column")

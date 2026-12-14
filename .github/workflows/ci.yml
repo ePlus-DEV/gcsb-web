@@ -43,6 +43,7 @@ jobs:
         run: yarn lint
 
       - name: Build production static site
+        id: static-build
         env:
           NEXT_STATIC_EXPORT: "true"
           NEXT_PUBLIC_BASE_PATH: ""
@@ -53,15 +54,31 @@ jobs:
       - name: Verify prerendered SEO HTML
         run: node scripts/verify-seo-export.mjs
 
+      - name: Install Playwright Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.static-build.outcome == 'success' }}
+        run: yarn playwright install --with-deps chromium
+
+      # Run every independent browser suite after a successful build/install,
+      # even if another suite fails. Each failed step still fails this job.
       - name: Verify seasonal UI in a browser
-        run: |
-          yarn playwright install --with-deps chromium
-          node scripts/verify-halloween-ui.mjs
-          node scripts/verify-guest-discovery.mjs
-          node scripts/verify-swag-theme.mjs
-          node scripts/verify-semantic-ui.mjs
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-halloween-ui.mjs
+
+      - name: Verify guest discovery
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-guest-discovery.mjs
+
+      - name: Verify Swag theme
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-swag-theme.mjs
+
+      - name: Verify semantic UI palette
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node scripts/verify-semantic-ui.mjs
 
       - name: Validate approved Home design and capture PC/mobile screenshots
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node scripts/verify-landing-reference.mjs
 
       - name: Upload visual review evidence
@@ -74,6 +91,7 @@ jobs:
           retention-days: 14
 
       - name: Verify default Google Analytics and cookie notice
+        if: ${{ !cancelled() && steps.static-build.outcome == 'success' }}
         run: |
           node scripts/verify-google-analytics-html.mjs \
             out/index.html \
