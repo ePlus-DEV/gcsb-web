@@ -74,7 +74,12 @@ test("Tiers sidebar stays sticky only in desktop profile layout", () => {
   assert.ok(shell.includes("new ResizeObserver(syncHeaderHeight)"))
   const browserCheck = readRepoFile("scripts/verify-halloween-ui.mjs")
   assert.ok(browserCheck.includes('for (const width of [390, 1024, 1440])'))
-  assert.ok(browserCheck.includes('await page.locator(".show-all-badges").click()'))
+  // The browser regression must expand the incremental list completely before
+  // measuring the sidebar; do not require a particular locator expression.
+  assert.match(browserCheck, /const loadMore = page\.locator\("\.show-all-badges"\)/)
+  assert.match(browserCheck, /await waitForBadgeCount\(8\)/)
+  assert.match(browserCheck, /for \(let count = 16; count <= 64; count \+= 8\)\s*\{\s*await loadMore\.click\(\)\s*await waitForBadgeCount\(count\)\s*\}/)
+  assert.match(browserCheck, /await search\.fill\("Regression badge 64"\)/)
   assert.ok(browserCheck.includes('metrics.position, desktop ? "sticky" : "static"'))
 })
 
