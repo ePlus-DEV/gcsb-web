@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { hubSeasonDeadline, LEGACY_ARCADE_DEADLINE } from "../components/arcade/season-contract.ts"
+import { evaluateTypeScript, readRepoFile } from "./helpers/typescript-source.mjs"
+
+const { hubSeasonDeadline, LEGACY_ARCADE_DEADLINE } = evaluateTypeScript(readRepoFile("components/arcade/season-contract.ts"))
 
 const season2026 = {
   id: "2026", status: "ended", endsAtTimestamp: LEGACY_ARCADE_DEADLINE, queryEnabled: true,
