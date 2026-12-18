@@ -46,3 +46,12 @@ export function resolvedRemoteDeadline(
   const configured = validatedDeadline(remoteValue)
   return configured ? { deadline: configured, source: "remote" } : initial
 }
+
+/** Preserve production precedence: real Remote Config, explicit env, then Hub/legacy fallback. */
+export function preferredArcadeDeadline(
+  configured: ResolvedDeadline,
+  hub: ResolvedDeadline | null,
+): ResolvedDeadline {
+  if (configured.source === "remote" || configured.source === "env") return configured
+  return hub ?? configured
+}

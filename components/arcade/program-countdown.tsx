@@ -7,6 +7,7 @@ import { createPortal } from "react-dom"
 import { useEffect, useMemo, useState } from "react"
 import {
   initialDeadline,
+  preferredArcadeDeadline,
   resolvedRemoteDeadline,
   type DeadlineSource,
   type ResolvedDeadline,
@@ -516,21 +517,25 @@ export default function ProgramCountdown() {
   }, [])
 
   const enabledPrograms = useMemo(
-    () => programs.filter((program) => program.enabled).map((program) =>
-      program.id === "arcade" && hubDeadline
-        ? { ...program, deadline: hubDeadline.deadline, deadlineSource: hubDeadline.source }
-        : program,
-    ),
+    () => programs.filter((program) => program.enabled).map((program) => {
+      if (program.id !== "arcade") return program
+      const deadline = preferredArcadeDeadline(
+        { deadline: program.deadline, source: program.deadlineSource },
+        hubDeadline,
+      )
+      return { ...program, deadline: deadline.deadline, deadlineSource: deadline.source }
+    }),
     [programs, hubDeadline],
   )
 
+  const usesHubDeadline = enabledPrograms.some((program) => program.deadlineSource === "hub")
   if (!host || enabledPrograms.length === 0) return null
 
   return createPortal(
     <section
       className={`program-countdown-grid${enabledPrograms.length === 1 ? " is-single" : ""}`}
       aria-label={catalog?.additional["__countdown:deadline"]}
-      data-config-source={hubDeadline ? "hub" : source}
+      data-config-source={usesHubDeadline ? "hub" : source}
     >
       {enabledPrograms.map((program) => (
         <ProgramCard key={program.id} config={program} locale={locale} nowMs={nowMs} catalog={catalog} />

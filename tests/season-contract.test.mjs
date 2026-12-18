@@ -15,8 +15,8 @@ const period2 = {
 }
 
 test("transition gap keeps the completed season deadline rather than inventing another", () => {
-  assert.equal(LEGACY_ARCADE_DEADLINE, "2026-12-25T23:59:59+05:00")
-  assert.equal(new Date(LEGACY_ARCADE_DEADLINE).toISOString(), "2026-12-25T18:59:59.000Z")
+  assert.equal(LEGACY_ARCADE_DEADLINE, "2026-12-25T23:59:59+05:30")
+  assert.equal(new Date(LEGACY_ARCADE_DEADLINE).toISOString(), "2026-12-25T18:29:59.000Z")
   assert.equal(hubSeasonDeadline({
     activeSeasonId: null, defaultSeasonId: "2026",
     seasons: [season2026, { ...period1, status: "scheduled" }],
