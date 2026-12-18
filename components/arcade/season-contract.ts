@@ -15,7 +15,7 @@ export type ArcadeSeasonMetadata = {
 }
 
 /** The only known fallback; never generate a new season from the calendar. */
-export const LEGACY_ARCADE_DEADLINE = "2026-12-25T23:59:59+07:00"
+export const LEGACY_ARCADE_DEADLINE = "2026-12-25T23:59:59+05:00"
 
 /** Extract only a confirmed active or historical deadline; null means no timer. */
 export function hubSeasonDeadline(registry: unknown): string | null {
