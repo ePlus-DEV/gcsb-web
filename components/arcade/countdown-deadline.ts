@@ -1,6 +1,6 @@
 /** Choose deadlines independently; never reuse Arcade's seasonal estimate for Facilitator. */
 export type CountdownProgramId = "facilitator" | "arcade"
-export type DeadlineSource = "env" | "remote" | "season-fallback" | "unconfigured"
+export type DeadlineSource = "env" | "remote" | "hub" | "season-fallback" | "unconfigured"
 export type ResolvedDeadline = {
   deadline: string | null
   source: DeadlineSource

@@ -36,8 +36,10 @@ test("program countdown keeps a deterministic home position for every locale", (
 })
 
 test("program countdown uses independent WXT defaults and an Arcade-only seasonal fallback", () => {
-  assert.match(countdown, /month <= 6 \? "06-30" : "12-31"/)
-  assert.match(countdown, /DEFAULT_TIME_ZONE_OFFSET = "\+05:30"/)
+  assert.match(countdown, /LEGACY_ARCADE_DEADLINE/)
+  assert.doesNotMatch(countdown, /month <= 6/)
+  assert.match(countdown, /loadHubArcadeDeadline/)
+  assert.match(countdown, /data-config-source=\{hubDeadline \? "hub" : source\}/)
   assert.match(countdown, /WXT_COUNTDOWN_DEADLINE_FACILITATOR/)
   assert.match(countdown, /WXT_COUNTDOWN_ENABLED_FACILITATOR/)
   assert.match(countdown, /WXT_COUNTDOWN_DEADLINE_ARCADE/)

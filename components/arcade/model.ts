@@ -1,3 +1,5 @@
+import type { ArcadeSeasonMetadata } from "./season-contract"
+
 export type ArcadeBadge = {
   title: string
   dateEarned?: string
@@ -8,6 +10,7 @@ export type ArcadeBadge = {
 
 export type ArcadeApiResponse = {
   success: boolean
+  season?: ArcadeSeasonMetadata
   message?: string
   userDetails?: Array<{
     url?: string
