@@ -6,12 +6,13 @@ const {
   validatedDeadline,
   initialDeadline,
   resolvedRemoteDeadline,
+  preferredArcadeDeadline,
 } = evaluateTypeScript(readRepoFile("components/arcade/countdown-deadline.ts"))
 
-const arcade = "2026-12-31T23:59:59+05:30"
+const arcade = "2026-12-25T23:59:59+05:30"
 const facilitator = "2026-09-14T23:59:59+05:30"
 
-test("Firebase console dates are independent: Facilitator Sep 14, Arcade Dec 31", () => {
+test("Firebase console dates are independent: Facilitator Sep 14, Arcade Dec 25", () => {
   assert.deepEqual(initialDeadline("facilitator", facilitator, arcade), {
     deadline: facilitator, source: "env",
   })
@@ -88,4 +89,21 @@ test("production refuses to publish a misleading fallback without Firebase setti
   const ui = readRepoFile("components/arcade/program-countdown.tsx")
   assert.match(ui, /!config\.apiKey \|\| !config\.projectId \|\| !config\.appId/)
   assert.match(ui, /Firebase browser config is incomplete/)
+})
+
+test("valid Firebase deadline keeps production priority over Hub metadata", () => {
+  const fallback = initialDeadline("arcade", "", arcade)
+  const hub = { deadline: "2027-06-20T23:59:59+05:30", source: "hub" }
+  const remote = resolvedRemoteDeadline(fallback, arcade, "remote")
+  assert.deepEqual(preferredArcadeDeadline(remote, hub), remote)
+  assert.deepEqual(preferredArcadeDeadline(initialDeadline("arcade", arcade, arcade), hub), {
+    deadline: arcade, source: "env",
+  })
+  assert.deepEqual(preferredArcadeDeadline(fallback, hub), hub)
+  assert.deepEqual(preferredArcadeDeadline(fallback, null), fallback)
+  assert.deepEqual(preferredArcadeDeadline(fallback, { deadline: null, source: "hub" }), {
+    deadline: null, source: "hub",
+  })
+  assert.deepEqual(preferredArcadeDeadline(resolvedRemoteDeadline(fallback, "bad", "remote"), hub), hub)
+  assert.equal(new Date(remote.deadline).toISOString(), "2026-12-25T18:29:59.000Z")
 })

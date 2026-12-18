@@ -1,6 +1,6 @@
 /** Choose deadlines independently; never reuse Arcade's seasonal estimate for Facilitator. */
 export type CountdownProgramId = "facilitator" | "arcade"
-export type DeadlineSource = "env" | "remote" | "season-fallback" | "unconfigured"
+export type DeadlineSource = "env" | "remote" | "hub" | "season-fallback" | "unconfigured"
 export type ResolvedDeadline = {
   deadline: string | null
   source: DeadlineSource
@@ -45,4 +45,13 @@ export function resolvedRemoteDeadline(
   if (remoteSource !== "remote") return initial
   const configured = validatedDeadline(remoteValue)
   return configured ? { deadline: configured, source: "remote" } : initial
+}
+
+/** Preserve production precedence: real Remote Config, explicit env, then Hub/legacy fallback. */
+export function preferredArcadeDeadline(
+  configured: ResolvedDeadline,
+  hub: ResolvedDeadline | null,
+): ResolvedDeadline {
+  if (configured.source === "remote" || configured.source === "env") return configured
+  return hub ?? configured
 }
