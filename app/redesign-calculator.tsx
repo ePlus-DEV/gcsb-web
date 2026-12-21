@@ -540,7 +540,7 @@ export default function RedesignCalculator({
       games: numeric(result?.faciCounts?.faciGame),
       skills: numeric(result?.faciCounts?.faciSkill),
     },
-    facilitatorParticipating,
+    facilitatorParticipating && (!result?.season?.id || result.season.id === "2026"),
   )
   const facilitatorBonus = facilitatorScore.bonus
   const points = facilitatorScore.totalPoints
@@ -844,7 +844,7 @@ export default function RedesignCalculator({
 
       <section id="top" className="arcade-hero" data-home-order="hero">
         <div className="hero-heading">
-          <p className="pixel-kicker"><Sparkles /> Google Cloud Skills Boost Arcade 2026</p>
+          <p className="pixel-kicker"><Sparkles /> Google Cloud Skills Boost Arcade {result?.season?.id || selectedSeason || ""}</p>
           <span className="halloween-edition">
             <span aria-hidden="true">🎃</span>
             {activeHistoryLanguage.catalog.messages.halloweenEdition}
