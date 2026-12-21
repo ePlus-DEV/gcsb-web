@@ -7,7 +7,7 @@ const old = { id:"2026", name:"2026", status:"ended", queryEnabled:true }
 const next = { ...old, id:"2027-s1", name:"S1", status:"active" }
 test("no extra choice before launch, in the gap or after retirement", () => {
   for (const status of ["active","ended"]) {
-    const catalog = parseCatalog({seasons:[{...old,status}, old, {...next,status:"scheduled"}, {...next,visible:false}, {...next,queryEnabled:false}]})
+    const catalog = parseCatalog({seasons:[{...old,id:"2025-s1"},{...old,id:"2025-s2"},{...old,status}, old, {...next,status:"scheduled"}, {...next,visible:false}, {...next,queryEnabled:false}]})
     assert.equal(catalog.options.length,1)
     assert.equal(catalog.defaultId,old.id)
     assert.equal(resolveChoice(catalog,old.id),"")

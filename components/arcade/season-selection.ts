@@ -23,6 +23,8 @@ export function parseCatalog(data: unknown): SeasonCatalog {
     if (typeof value.id !== "string" || !value.id || seen.has(value.id) ||
         typeof value.name !== "string" || value.visible === false ||
         value.status === "scheduled" || value.queryEnabled !== true) return false
+    // Older Hub versions expose provisional records from before tracking started.
+    if (/^2025(?:-|$)/.test(value.id)) return false
     seen.add(value.id)
     return true
   }).map(item => ({ id: item.id, name: item.name, status: item.status, queryEnabled: item.queryEnabled, tiers: Array.isArray(item.tiers) ? item.tiers : [] }))
