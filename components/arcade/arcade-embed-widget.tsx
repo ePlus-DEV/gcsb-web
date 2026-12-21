@@ -450,6 +450,7 @@ export default function ArcadeEmbedWidget() {
           <label htmlFor="widget-arcade-season" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Arcade season</label>
           <select id="widget-arcade-season" aria-label="Choose Arcade season" style={{ width: "100%", padding: 10, borderRadius: 8 }} value={selectedSeason} onChange={event => { const season = event.target.value; requestIdRef.current++; setLoading(false); setSelectedSeason(season); persistSeasonChoice(season); const cached = loadSeasonSnapshot(profileUrl, season); setResult(cached); setError(""); }}>
             <option value="">Automatic (current season)</option>
+            {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason) && <option value={selectedSeason} disabled>{selectedSeason} (unavailable)</option>}
             {availableSeasons.map(season => <option value={season.id} key={season.id} disabled={!season.queryEnabled}>{season.name} — {season.status}</option>)}
           </select>
         </div>
