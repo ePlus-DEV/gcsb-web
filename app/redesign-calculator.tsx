@@ -863,6 +863,7 @@ export default function RedesignCalculator({
           <label htmlFor="arcade-season-choice" style={{ display: "block", fontWeight: 700, marginBottom: 6 }}>Arcade season</label>
           <select id="arcade-season-choice" value={selectedSeason} onChange={event => chooseSeason(event.target.value)} aria-label="Choose Arcade scoring season" style={{ width: "100%", padding: 12, borderRadius: 10, background: "var(--arcade-card)", color: "inherit", border: "1px solid var(--arcade-border)" }}>
             <option value="">Automatic (current season)</option>
+            {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason) && <option value={selectedSeason} disabled>{selectedSeason} (unavailable)</option>}
             {availableSeasons.map(season => <option key={season.id} value={season.id} disabled={!season.queryEnabled}>{season.name} — {season.status}{!season.queryEnabled ? " (unavailable)" : ""}</option>)}
           </select>
           {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason && s.queryEnabled) && <p role="status">The selected season is not currently available from Hub.</p>}
