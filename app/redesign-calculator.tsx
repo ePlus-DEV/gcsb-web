@@ -3,7 +3,8 @@
 import ArcadeBrandGamepad from "@/components/arcade/arcade-brand-gamepad"
 import Link from "next/link"
 import ProfileAnalyzer from "@/components/arcade/profile-analyzer"
-import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, type SeasonOption } from "@/components/arcade/season-selection"
+import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, resolveChoice, type SeasonCatalog } from "@/components/arcade/season-selection"
+import { SeasonPicker } from "@/components/arcade/season-picker"
 import { DashboardPanel, SectionTitle as PanelTitle, MetricStat as Stat } from "@/components/arcade/ui/dashboard-kit"
 import { profilePointSummary } from "@/components/arcade/profile-point-summary"
 import ReleasedPointsPanel from "@/components/arcade/released-points-panel"
@@ -213,7 +214,7 @@ export default function RedesignCalculator({
   const [committedProfileUrl, setCommittedProfileUrl] = useState("")
   const [result, setResult] = useState<ArcadeApiResponse | null>(null)
   const [selectedSeason, setSelectedSeason] = useState("")
-  const [availableSeasons, setAvailableSeasons] = useState<SeasonOption[]>([])
+  const [seasonCatalog, setSeasonCatalog] = useState<SeasonCatalog | null>(null)
   const [viewMode, setViewMode] = useState<DashboardViewMode>("guest")
   const [usingPreviewFakeProfile, setUsingPreviewFakeProfile] = useState(false)
   const [viewModeRestored, setViewModeRestored] = useState(false)
@@ -325,10 +326,28 @@ export default function RedesignCalculator({
   const abortControllerRef = useRef<AbortController | null>(null)
   useEffect(() => {
     const controller = new AbortController()
-    setSelectedSeason(storedSeasonChoice())
-    void loadArcadeSeasons(controller.signal).then(setAvailableSeasons).catch(() => {})
+    void loadArcadeSeasons(controller.signal).then(catalog => {
+      if (controller.signal.aborted) return
+      const pin = storedSeasonChoice()
+      const next = resolveChoice(catalog, pin)
+      if (pin !== next) persistSeasonChoice(next)
+      setSelectedSeason(next)
+      setSeasonCatalog(catalog)
+    }).catch(() => {})
     return () => controller.abort()
   }, [])
+  useEffect(() => {
+    if (!seasonCatalog || usingPreviewFakeProfile || !result) return
+    const expected = selectedSeason || seasonCatalog.defaultId
+    if (expected && resultMatchesSeason(result, expected)) return
+    const cached = loadSeasonSnapshot(committedProfileUrl, expected)
+    setResult(cached)
+    if (!cached) {
+      setGuestProfileUrl(committedProfileUrl)
+      setViewMode("guest")
+    }
+  }, [seasonCatalog, selectedSeason, result, committedProfileUrl, usingPreviewFakeProfile])
+
   function chooseSeason(next: string) {
     abortControllerRef.current?.abort()
     setLoading(false)
@@ -336,7 +355,7 @@ export default function RedesignCalculator({
     persistSeasonChoice(next)
     setError("")
     if (committedProfileUrl) {
-      const cached = loadSeasonSnapshot(committedProfileUrl, next)
+      const cached = loadSeasonSnapshot(committedProfileUrl, next || seasonCatalog?.defaultId || "")
       setResult(cached)
       setViewMode(cached ? "profile" : "guest")
       if (!cached) setGuestProfileUrl(committedProfileUrl)
@@ -857,39 +876,12 @@ export default function RedesignCalculator({
             <span><ShieldCheck />{scoreCatalog.messages.publicDataOnly}</span>
             <span><BadgeCheck />{scoreCatalog.messages.noSignIn}</span>
           </div>
-          <details className="arcade-season-picker" id="arcade-season-picker">
-            <summary className="arcade-season-trigger" aria-label="Choose Arcade season">
-              <span className="arcade-season-trigger-label">Season</span>
-              <span className="arcade-season-trigger-value">
-                {selectedSeason
-                  ? (availableSeasons.find(season => season.id === selectedSeason)?.name || selectedSeason)
-                  : `Automatic · ${availableSeasons.find(season => season.status === "active" && season.queryEnabled)?.name || "latest available"}`}
-              </span>
-              <span className="arcade-season-trigger-chevron" aria-hidden="true">⌄</span>
-            </summary>
-            <div className="arcade-season-menu" role="group" aria-label="Select scoring season">
-              <button type="button" className={selectedSeason === "" ? "arcade-season-option is-selected" : "arcade-season-option"}
-                aria-pressed={selectedSeason === ""}
-                onClick={event => { chooseSeason(""); event.currentTarget.closest("details")?.removeAttribute("open") }}>
-                <span><strong>Automatic</strong><small>Follow Hub's current season</small></span>
-                <span className="arcade-season-option-check" aria-hidden="true">{selectedSeason === "" ? "✓" : ""}</span>
-              </button>
-              {availableSeasons.filter(season => season.queryEnabled).map(season => (
-                <button key={season.id} type="button" className={selectedSeason === season.id ? "arcade-season-option is-selected" : "arcade-season-option"}
-                  aria-pressed={selectedSeason === season.id}
-                  onClick={event => { chooseSeason(season.id); event.currentTarget.closest("details")?.removeAttribute("open") }}>
-                  <span><strong>{season.name}</strong><small>{season.status === "ended" ? "Historical season" : season.status === "active" ? "Current season" : season.status}</small></span>
-                  <span className="arcade-season-option-check" aria-hidden="true">{selectedSeason === season.id ? "✓" : ""}</span>
-                </button>
-              ))}
-              {selectedSeason && !availableSeasons.some(season => season.id === selectedSeason && season.queryEnabled) && (
-                <p className="arcade-season-unavailable" role="status">This season is currently unavailable from Hub.</p>
-              )}
-            </div>
-          </details>
         </div>
 
         <ProfileAnalyzer
+          blocked={seasonCatalog?.options.length === 0}
+          seasonControl={seasonCatalog && (seasonCatalog.options.length !== 1 || seasonCatalog.options[0].status === "ended")
+            ? <SeasonPicker catalog={seasonCatalog} value={selectedSeason} onChange={chooseSeason} /> : null}
           catalog={activeHistoryLanguage.catalog}
           value={viewMode === "guest" ? guestProfileUrl : profileUrl}
           onChange={value => viewMode === "guest" ? setGuestProfileUrl(value) : setProfileUrl(value)}

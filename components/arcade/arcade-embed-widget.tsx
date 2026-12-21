@@ -23,7 +23,8 @@ import {
   numeric,
 } from "@/components/arcade/model"
 import type { ArcadeApiResponse } from "@/components/arcade/model"
-import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, type SeasonOption } from "@/components/arcade/season-selection"
+import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, resolveChoice, type SeasonCatalog } from "@/components/arcade/season-selection"
+import { SeasonPicker } from "@/components/arcade/season-picker"
 import { CHROME_EXTENSION_URL, FIREFOX_EXTENSION_URL } from "@/lib/extension-store-urls"
 
 const DEFAULT_DASHBOARD_URL = "https://arcade.eplus.dev/"
@@ -226,7 +227,7 @@ export default function ArcadeEmbedWidget() {
   const [error, setError] = useState("")
   const [result, setResult] = useState<ArcadeApiResponse | null>(null)
   const [selectedSeason, setSelectedSeason] = useState("")
-  const [availableSeasons, setAvailableSeasons] = useState<SeasonOption[]>([])
+  const [seasonCatalog, setSeasonCatalog] = useState<SeasonCatalog | null>(null)
   const [participating, setParticipating] = useState(false)
   const [bonusMilestoneCompleted, setBonusMilestoneCompleted] = useState(false)
   const requestIdRef = useRef(0)
@@ -291,10 +292,21 @@ export default function ArcadeEmbedWidget() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const initialSeason = params.get("season") || storedSeasonChoice()
-    setSelectedSeason(initialSeason)
     const seasonsController = new AbortController()
-    void loadArcadeSeasons(seasonsController.signal).then(setAvailableSeasons).catch(() => {})
+    const requested = params.get("season") || storedSeasonChoice()
+    const initialRequest = requestIdRef.current
+    const ready = loadArcadeSeasons(seasonsController.signal).then(catalog => {
+      if (seasonsController.signal.aborted) return null
+      setSeasonCatalog(catalog)
+      const pin = resolveChoice(catalog, requested)
+      if (!params.has("season") && requested !== pin) persistSeasonChoice(pin)
+      setSelectedSeason(pin)
+      if (params.get("season") && !catalog.options.some(s => s.id === requested)) {
+        setError("Requested season unavailable.")
+        return null
+      }
+      return catalog.options.length ? pin : null
+    }).catch(() => params.get("season") || "")
     const requestedProfileUrl = normalizeProfileUrl(params.get("url") ?? "")
     const initialProfileUrl = isValidProfileUrl(requestedProfileUrl)
       ? requestedProfileUrl
@@ -316,9 +328,13 @@ export default function ArcadeEmbedWidget() {
 
       // Run the initial score check after restoring the controls so the widget
       // visibly enters its loading state instead of looking unresponsive.
-      initialCheckTimer = window.setTimeout(() => {
-        void analyzeProfile(initialProfileUrl, selection, initialSeason)
-      }, 0)
+      void ready.then(initialSeason => {
+        if (initialSeason === null || seasonsController.signal.aborted || requestIdRef.current !== initialRequest) return
+        initialCheckTimer = window.setTimeout(() => {
+          if (requestIdRef.current !== initialRequest) return
+          void analyzeProfile(initialProfileUrl, selection, initialSeason)
+        }, 0)
+      })
     }
 
     return () => {
@@ -384,6 +400,7 @@ export default function ArcadeEmbedWidget() {
   }
 
   async function checkScore() {
+    if (seasonCatalog?.options.length === 0) return
     if (loading) return
 
     const normalized = normalizeProfileUrl(profileUrl)
@@ -436,19 +453,6 @@ export default function ArcadeEmbedWidget() {
         .arcade-widget-facilitator-option small{font-size:.66rem;opacity:.7}
         .arcade-widget-form>.arcade-widget-input{order:1}
         .arcade-widget-form>button[type="submit"]{order:3;grid-column:1/-1;position:relative;z-index:2;pointer-events:auto}
-        .arcade-widget-season-row{padding:8px 16px 0}
-        .arcade-widget-season-picker{position:relative;width:max-content;max-width:100%;font-size:.75rem}
-        .arcade-widget-season-picker>summary{display:flex;align-items:center;gap:7px;min-height:34px;max-width:100%;padding:7px 11px;cursor:pointer;border-radius:999px;border:1px solid var(--arcade-border,rgba(148,163,184,.22));background:var(--arcade-panel-soft,rgba(99,102,241,.08));list-style:none}
-        .arcade-widget-season-picker>summary::-webkit-details-marker{display:none}
-        .arcade-widget-season-picker>summary>span:first-child{opacity:.65}
-        .arcade-widget-season-picker>summary strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
-        .arcade-widget-season-picker>summary>span:last-child{flex:none}
-        .arcade-widget-season-options{position:absolute;z-index:40;top:calc(100% + 6px);left:0;min-width:min(280px,calc(100vw - 44px));max-width:min(340px,calc(100vw - 44px));padding:6px;border-radius:12px;border:1px solid var(--arcade-border,rgba(148,163,184,.22));background:var(--arcade-card,#17182e);box-shadow:0 12px 35px rgba(0,0,0,.2)}
-        .arcade-widget-season-options button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer;font-size:.76rem}
-        .arcade-widget-season-options button:hover,.arcade-widget-season-options button.is-selected{background:var(--arcade-panel-soft,rgba(99,102,241,.15))}
-        .arcade-widget-season-options small{opacity:.65;white-space:nowrap}
-        .arcade-widget-season-options p{padding:8px;font-size:.73rem;opacity:.7}
-        .arcade-widget-season-picker>summary:focus-visible,.arcade-widget-season-options button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
         @keyframes arcade-widget-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @media(max-width:640px){.arcade-widget-facilitator-options{grid-template-columns:1fr}}
         @media(prefers-reduced-motion:reduce){.arcade-widget-marquee{white-space:normal}.arcade-widget-marquee-track{animation:none;display:flex;flex-wrap:wrap;gap:8px 16px}}
@@ -468,31 +472,7 @@ export default function ArcadeEmbedWidget() {
           </a>
         </div>
 
-        <div className="arcade-widget-season-row">
-          <details className="arcade-widget-season-picker">
-            <summary aria-label="Choose Arcade season">
-              <span>Season</span>
-              <strong>{selectedSeason
-                ? (availableSeasons.find(season => season.id === selectedSeason)?.name || selectedSeason)
-                : `Automatic · ${availableSeasons.find(season => season.status === "active" && season.queryEnabled)?.name || "current"}`}</strong>
-              <span aria-hidden="true">⌄</span>
-            </summary>
-            <div className="arcade-widget-season-options" role="group" aria-label="Select Arcade season">
-              <button type="button" aria-pressed={!selectedSeason} className={!selectedSeason ? "is-selected" : ""}
-                onClick={event => { changeWidgetSeason(""); event.currentTarget.closest("details")?.removeAttribute("open") }}>Automatic <small>Current season</small></button>
-              {availableSeasons.filter(season => season.queryEnabled).map(season => (
-                <button key={season.id} type="button" aria-pressed={selectedSeason === season.id}
-                  className={selectedSeason === season.id ? "is-selected" : ""}
-                  onClick={event => { changeWidgetSeason(season.id); event.currentTarget.closest("details")?.removeAttribute("open") }}>
-                  {season.name} <small>{season.status}</small>
-                </button>
-              ))}
-              {selectedSeason && !availableSeasons.some(season => season.id === selectedSeason && season.queryEnabled) && (
-                <p role="status">This season is unavailable from Hub.</p>
-              )}
-            </div>
-          </details>
-        </div>
+        {seasonCatalog && <SeasonPicker catalog={seasonCatalog} value={selectedSeason} onChange={changeWidgetSeason} />}
         {!result ? (
           <>
             <div className="arcade-widget-copy">
@@ -568,7 +548,7 @@ export default function ArcadeEmbedWidget() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || seasonCatalog?.options.length === 0}
                 onClick={(event) => {
                   event.preventDefault()
                   void checkScore()

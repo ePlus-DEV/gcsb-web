@@ -5,16 +5,34 @@ export const SEASON_PREFERENCE_KEY = "eplus-arcade-selected-season-v1"
 const HUB_SEASONS_URL = "https://hub.eplus.dev/api/arcade/seasons"
 export const AUTO_SEASON = ""
 
-export async function loadArcadeSeasons(signal?: AbortSignal): Promise<SeasonOption[]> {
-  const response = await fetch(HUB_SEASONS_URL, { signal, cache: "no-store" })
+export type SeasonCatalog = { options: SeasonOption[]; defaultId: string }
+
+export async function loadArcadeSeasons(signal: AbortSignal): Promise<SeasonCatalog> {
+  const response = await fetch(HUB_SEASONS_URL, { signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]), cache: "no-store" })
   if (!response.ok) throw new Error("Season catalog unavailable")
   const data: unknown = await response.json()
+  return parseCatalog(data)
+}
+
+export function parseCatalog(data: unknown): SeasonCatalog {
   if (!data || typeof data !== "object" || !Array.isArray((data as {seasons?:unknown}).seasons)) throw new Error("Invalid season catalog")
-  return ((data as {seasons:unknown[]}).seasons).filter((item): item is SeasonOption => {
+  const seen = new Set<string>()
+  const options = ((data as {seasons:unknown[]}).seasons).filter((item): item is SeasonOption => {
     if (!item || typeof item !== "object") return false
     const value = item as Record<string,unknown>
-    return typeof value.id === "string" && typeof value.name === "string" && typeof value.queryEnabled === "boolean"
+    if (typeof value.id !== "string" || !value.id || seen.has(value.id) ||
+        typeof value.name !== "string" || value.visible === false ||
+        value.status === "scheduled" || value.queryEnabled !== true) return false
+    seen.add(value.id)
+    return true
   }).map(item => ({ id: item.id, name: item.name, status: item.status, queryEnabled: item.queryEnabled, tiers: Array.isArray(item.tiers) ? item.tiers : [] }))
+  const id = (data as {defaultSeasonId?: unknown}).defaultSeasonId
+  return { options, defaultId: options.find(s => s.id === id)?.id ||
+    options.find(s => s.status === "active")?.id || options[0]?.id || "" }
+}
+
+export function resolveChoice(catalog: SeasonCatalog, pin: string) {
+  return catalog.options.length > 1 && catalog.options.some(s => s.id === pin) ? pin : AUTO_SEASON
 }
 
 export function storedSeasonChoice(): string {

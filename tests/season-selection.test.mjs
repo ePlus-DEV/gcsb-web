@@ -1,0 +1,24 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import { evaluateTypeScript, readRepoFile } from "./helpers/typescript-source.mjs"
+const { parseCatalog, resolveChoice } = evaluateTypeScript(readRepoFile("components/arcade/season-selection.ts"))
+
+const old = { id:"2026", name:"2026", status:"ended", queryEnabled:true }
+const next = { ...old, id:"2027-s1", name:"S1", status:"active" }
+test("no extra choice before launch, in the gap or after retirement", () => {
+  for (const status of ["active","ended"]) {
+    const catalog = parseCatalog({seasons:[{...old,status}, old, {...next,status:"scheduled"}, {...next,visible:false}, {...next,queryEnabled:false}]})
+    assert.equal(catalog.options.length,1)
+    assert.equal(catalog.defaultId,old.id)
+    assert.equal(resolveChoice(catalog,old.id),"")
+  }
+  assert.equal(parseCatalog({seasons:[{...old,queryEnabled:false}]}).options.length,0)
+  assert.throws(() => parseCatalog({}))
+})
+test("Hub default, old pin, disabled pin and split seasons", () => {
+  const catalog = parseCatalog({defaultSeasonId:"2027-s2",seasons:[old,next,{...next,id:"2027-s2"}]})
+  assert.equal(catalog.options.length,3)
+  assert.equal(catalog.defaultId,"2027-s2")
+  assert.equal(resolveChoice(catalog,"2026"),"2026")
+  assert.equal(resolveChoice(catalog,"2025"),"")
+})
