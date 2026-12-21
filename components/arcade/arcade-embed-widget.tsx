@@ -339,12 +339,14 @@ export default function ArcadeEmbedWidget() {
           games: numeric(result.faciCounts?.faciGame),
           skills: numeric(result.faciCounts?.faciSkill),
         },
-        participating,
-        confirmedBonusMilestone,
+        participating && (!result.season?.id || result.season.id === "2026"),
+        confirmedBonusMilestone && (!result.season?.id || result.season.id === "2026"),
       )
     : null
   const totalPoints = facilitatorScore?.totalPoints ?? basePoints
-  const tier = getTier(totalPoints)
+  const seasonTiers = result?.season?.id && result.season.id !== "2026" ? result.season.tiers ?? [] : null
+  const currentSeasonTier = seasonTiers ? [...seasonTiers].sort((a, b) => b.points - a.points).find(level => totalPoints >= level.points) : null
+  const tier = seasonTiers ? { points: currentSeasonTier?.points ?? 0, name: currentSeasonTier?.league ?? "No tier yet" } : getTier(totalPoints)
   const badgeCount = result?.beta?.profileBadgeCount != null
     ? numeric(result.beta.profileBadgeCount)
     : (result?.badges?.length ?? 0)
