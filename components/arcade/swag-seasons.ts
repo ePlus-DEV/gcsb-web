@@ -33,14 +33,14 @@ export const SWAG_TIER_META: Record<
     pointsLabel: "50–74 points",
     slots: 6000,
     rewardRule:
-      "Three Trooper rewards are confirmed: Arcade Travel Bottle, Arcade Magic Mug, and Arcade Polo T-Shirt. Further items remain unrevealed.",
+      "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs",
     allocationNote:
       "Trooper is the broadest 2026 prize pool. Waterfall can move eligible participants into this pool when higher-tier capacity is exhausted.",
     packageRule: "Core Trooper swag pack · historical estimate ≈5 items",
-    knownMinimumItems: "3+",
+    knownMinimumItems: "4+",
     knownMinimumNote:
-      "Official minimum: 3 confirmed Trooper rewards. Historical estimate: about 5 items.",
-    waitingNote: "Three Trooper rewards are confirmed: Arcade Travel Bottle, Arcade Magic Mug, and Arcade Polo T-Shirt. Further items remain unrevealed.",
+      "Trooper · Confirmed 4",
+    waitingNote: "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs",
     historicalEstimateItems: 5,
     historicalEstimateLabel: "≈5 items",
     historicalEstimateBasis:
@@ -62,14 +62,14 @@ export const SWAG_TIER_META: Record<
     pointsLabel: "75–94 points",
     slots: 4000,
     rewardRule:
-      "Ranger receives the three confirmed Trooper rewards plus the exclusive Arcade Backpack. Further items remain unrevealed.",
+      "Trooper + Arcade Backpack",
     allocationNote:
       "Ranger has its own prize-slot pool. Waterfall allocation is separate from the reward bundle inheritance between Ranger and Trooper.",
     packageRule: "Trooper pack + 1 Ranger bonus · historical estimate ≈6 items",
-    knownMinimumItems: "4+",
+    knownMinimumItems: "5+",
     knownMinimumNote:
-      "Official minimum: 4 confirmed Ranger rewards. Historical estimate: about 6 items.",
-    waitingNote: "Ranger receives the three confirmed Trooper rewards plus the exclusive Arcade Backpack. Further items remain unrevealed.",
+      "Ranger · Confirmed 5",
+    waitingNote: "Trooper + Arcade Backpack",
     historicalEstimateItems: 6,
     historicalEstimateLabel: "≈6 items",
     historicalEstimateBasis:
@@ -91,14 +91,14 @@ export const SWAG_TIER_META: Record<
     pointsLabel: "95–119 points",
     slots: 3000,
     rewardRule:
-      "Champion collection — the Weather-Shield Jacket, Arcade PopUp Pro, LumiSnap Magnetic Fill Light, Arcade TechPack, and Arcade Vacuum Tumbler are confirmed; further items are unrevealed.",
+      "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs",
     allocationNote:
       "Champion has 3,000 prize slots. If a higher-tier pool fills, Waterfall determines how eligible participants roll into the next prize pool.",
     packageRule: "High-tier Champion collection · historical estimate ≈6 items",
-    knownMinimumItems: "5+",
+    knownMinimumItems: "6+",
     knownMinimumNote:
-      "Official minimum: 5 confirmed Champion rewards — the Weather-Shield Jacket, Arcade PopUp Pro, LumiSnap Magnetic Fill Light, Arcade TechPack, and Arcade Vacuum Tumbler. Historical estimate: about 6 items, based on the final 2025 Champion package.",
-    waitingNote: "Champion collection — the Weather-Shield Jacket, Arcade PopUp Pro, LumiSnap Magnetic Fill Light, Arcade TechPack, and Arcade Vacuum Tumbler are confirmed; further items are unrevealed.",
+      "Champion · Confirmed 6",
+    waitingNote: "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs",
     historicalEstimateItems: 6,
     historicalEstimateLabel: "≈6 items",
     historicalEstimateBasis:
@@ -121,18 +121,18 @@ export const SWAG_TIER_META: Record<
     pointsLabel: "120+ points",
     slots: 2500,
     rewardRule:
-      "Legend receives the complete Champion reward family plus one exclusive Legend-only reward. The exclusive item is the Arcade Smart GaN Charger.",
+      "Champion + Arcade Smart GaN Charger + Arcade Pen Set",
     allocationNote:
       "Legend is the highest 2026 prize tier with 2,500 slots. Waterfall applies to prize-slot allocation, not to which swag belongs to a tier.",
-    packageRule: "Champion pack + 1 Legend exclusive · historical estimate ≈7 items",
-    knownMinimumItems: "6+",
+    packageRule: "Champion + 2 · historical estimate ≈7 items",
+    knownMinimumItems: "8+",
     knownMinimumNote:
-      "Official minimum: 6 items — the five confirmed Champion rewards (including Arcade TechPack and Arcade Vacuum Tumbler) plus the Arcade Smart GaN Charger, exclusive to Legend. Historical estimate: about 7 items, based on the final 2025 Legend package.",
-    waitingNote: "Six Legend rewards are named, including the exclusive Arcade Smart GaN Charger. Further items, if any, remain unrevealed.",
+      "Legend · Confirmed 8",
+    waitingNote: "Champion + Arcade Smart GaN Charger + Arcade Pen Set",
     historicalEstimateItems: 7,
     historicalEstimateLabel: "≈7 items",
     historicalEstimateBasis:
-      "The official 2025 Season 2 Legend package contained 7 items. The 2026 rule again defines Legend as the Champion package + 1 exclusive reward, supporting a roughly 7-item historical estimate if Champion remains near 6. This is not an official 2026 total.",
+      "Legend 2025 · 7",
     historicalReferenceItems: [
       "The Arcade Legend Backpack",
       "The Google Cloud DIY Logo",
