@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "官方已承诺 · 名称未公布",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Arcade 魔法马克杯 + Arcade Polo T-Shirt + Arcade 贴纸包",
     "Trooper · Confirmed 4": "Trooper · 已确认 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Arcade 双肩包",
     "Ranger · Confirmed 5": "Ranger · 已确认 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Weather-Shield 防护夹克 + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade 贴纸包",
     "Champion · Confirmed 6": "Champion · 已确认 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Arcade 智能 GaN 充电器 + Arcade 笔套装",
     "Legend · Confirmed 8": "Legend · 已确认 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · 根据往季估计约 7 件",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Arcade 笔套装",
     "11 holographic stickers · A4": "11 枚全息贴纸 · A4",
     "Waterproof die-cut vinyl": "防水模切乙烯基材质",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Arcade 贴纸包 (Champion & Legend)",
     "December 21, 2026": "2026年12月21日",
     "Reported December 21, 2026": "2026年12月21日获悉",
-    "Revealed December 21, 2026": "公布日期 2026年12月21日"
+    "Revealed December 21, 2026": "公布日期 2026年12月21日",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 件",
+    "Blue, red, yellow and green": "蓝、红、黄、绿",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "图案 · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "加入时间：{value}",

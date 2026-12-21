@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "Официально обещано · название не раскрыто",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Волшебная кружка Arcade + Arcade Polo T-Shirt + Наборы наклеек Arcade",
     "Trooper · Confirmed 4": "Trooper · Подтверждено 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Рюкзак Arcade",
     "Ranger · Confirmed 5": "Ranger · Подтверждено 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Куртка Weather-Shield + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Наборы наклеек Arcade",
     "Champion · Confirmed 6": "Champion · Подтверждено 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Умное GaN-устройство Arcade + Набор ручек Arcade",
     "Legend · Confirmed 8": "Legend · Подтверждено 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · по прошлым сезонам ≈7 предметов",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Набор ручек Arcade",
     "11 holographic stickers · A4": "11 голографических наклеек · A4",
     "Waterproof die-cut vinyl": "Водостойкий винил с контурной резкой",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Наборы наклеек Arcade (Champion & Legend)",
     "December 21, 2026": "21 декабря 2026 года",
     "Reported December 21, 2026": "Сообщено 21 декабря 2026 года",
-    "Revealed December 21, 2026": "Дата анонса 21 декабря 2026 года"
+    "Revealed December 21, 2026": "Дата анонса 21 декабря 2026 года",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 предметов",
+    "Blue, red, yellow and green": "Синий, красный, жёлтый и зелёный",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "Дизайны · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "Участник с {value}",

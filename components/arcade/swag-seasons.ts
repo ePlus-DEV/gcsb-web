@@ -132,7 +132,7 @@ export const SWAG_TIER_META: Record<
     historicalEstimateItems: 7,
     historicalEstimateLabel: "≈7 items",
     historicalEstimateBasis:
-      "Legend 2025 · 7",
+      "Legend 2025 · 7 items",
     historicalReferenceItems: [
       "The Arcade Legend Backpack",
       "The Google Cloud DIY Logo",

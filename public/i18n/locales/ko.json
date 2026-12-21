@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "공식 예고 · 이름 미공개",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Arcade 매직 머그 + Arcade Polo T-Shirt + Arcade 스티커 팩",
     "Trooper · Confirmed 4": "Trooper · 확정 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Arcade 백팩",
     "Ranger · Confirmed 5": "Ranger · 확정 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Weather-Shield 재킷 + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade 스티커 팩",
     "Champion · Confirmed 6": "Champion · 확정 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Arcade GaN 충전기 + Arcade 펜 세트",
     "Legend · Confirmed 8": "Legend · 확정 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · 과거 기준 약 7개",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Arcade 펜 세트",
     "11 holographic stickers · A4": "홀로그램 스티커 11개 · A4",
     "Waterproof die-cut vinyl": "방수 도무송 비닐",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Arcade 스티커 팩 (Champion & Legend)",
     "December 21, 2026": "2026년 12월 21일",
     "Reported December 21, 2026": "2026년 12월 21일 보고됨",
-    "Revealed December 21, 2026": "공개일 2026년 12월 21일"
+    "Revealed December 21, 2026": "공개일 2026년 12월 21일",
+    "Legend 2025 · 7 items": "Legend 2025 · 7개",
+    "Blue, red, yellow and green": "파랑, 빨강, 노랑, 초록",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "디자인 · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "가입 시점 {value}",

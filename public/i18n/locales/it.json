@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "Promesso ufficialmente · nome non rivelato",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Tazza magica Arcade + Arcade Polo T-Shirt + Pacchetti di adesivi Arcade",
     "Trooper · Confirmed 4": "Trooper · Confermati 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Zaino Arcade",
     "Ranger · Confirmed 5": "Ranger · Confermati 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Giacca Weather-Shield + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Pacchetti di adesivi Arcade",
     "Champion · Confirmed 6": "Champion · Confermati 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Caricatore GaN intelligente Arcade + Set di penne Arcade",
     "Legend · Confirmed 8": "Legend · Confermati 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · stima storica ≈7 articoli",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Set di penne Arcade",
     "11 holographic stickers · A4": "11 adesivi olografici · A4",
     "Waterproof die-cut vinyl": "Vinile fustellato impermeabile",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Pacchetti di adesivi Arcade (Champion & Legend)",
     "December 21, 2026": "21 dicembre 2026",
     "Reported December 21, 2026": "Segnalato il 21 dicembre 2026",
-    "Revealed December 21, 2026": "Presentato il 21 dicembre 2026"
+    "Revealed December 21, 2026": "Presentato il 21 dicembre 2026",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 articoli",
+    "Blue, red, yellow and green": "Blu, rosso, giallo e verde",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "Motivi · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "Membro dal {value}",

@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "Prometido oficialmente · nome não revelado",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Caneca mágica Arcade + Arcade Polo T-Shirt + Pacotes de adesivos Arcade",
     "Trooper · Confirmed 4": "Trooper · Confirmados 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Mochila Arcade",
     "Ranger · Confirmed 5": "Ranger · Confirmados 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Jaqueta Weather-Shield + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Pacotes de adesivos Arcade",
     "Champion · Confirmed 6": "Champion · Confirmados 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Carregador GaN inteligente Arcade + Conjunto de canetas Arcade",
     "Legend · Confirmed 8": "Legend · Confirmados 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · estimativa histórica ≈7 itens",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Conjunto de canetas Arcade",
     "11 holographic stickers · A4": "11 adesivos holográficos · A4",
     "Waterproof die-cut vinyl": "Vinil recortado à prova d’água",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Pacotes de adesivos Arcade (Champion & Legend)",
     "December 21, 2026": "21 de dezembro de 2026",
     "Reported December 21, 2026": "Informado em 21 de dezembro de 2026",
-    "Revealed December 21, 2026": "Anunciado em 21 de dezembro de 2026"
+    "Revealed December 21, 2026": "Anunciado em 21 de dezembro de 2026",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 itens",
+    "Blue, red, yellow and green": "Azul, vermelho, amarelo e verde",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "Estampas · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "Membro desde {value}",

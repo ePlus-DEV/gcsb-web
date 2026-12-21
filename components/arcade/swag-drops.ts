@@ -42,7 +42,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     imageUrl: "/images/swag/2026/arcade-stickers-trooper-ranger.gif",
     sourceUrl: "https://discuss.google.dev/t/swag-drop-arcade-sticker-packs/425114",
     summary: "11 holographic stickers · A4",
-    features: ["Google Cloud · Google Skills Arcade · Gemini · GEAR", "Waterproof die-cut vinyl"],
+    features: ["Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR", "Waterproof die-cut vinyl"],
   },
   {
     id: "arcade-stickers-champion-legend",
@@ -56,7 +56,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     imageUrl: "/images/swag/2026/arcade-stickers-champion-legend.gif",
     sourceUrl: "https://discuss.google.dev/t/swag-drop-arcade-sticker-packs/425114",
     summary: "11 holographic stickers · A4",
-    features: ["Google Cloud · Google Skills Arcade · Gemini · GEAR", "Waterproof die-cut vinyl"],
+    features: ["Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR", "Waterproof die-cut vinyl"],
   },
   {
     id: "arcade-pen-set",
@@ -70,7 +70,7 @@ export const ARCADE_SWAG_DROPS: readonly ArcadeSwagDrop[] = [
     imageUrl: "/images/swag/2026/arcade-pen-set.gif",
     sourceUrl: "https://discuss.google.dev/t/swag-drop-arcade-sticker-packs/425114",
     summary: "4 pens · 0.5 mm",
-    features: ["🔵 🔴 🟡 🟢", "Quick-drying black ink"],
+    features: ["Blue, red, yellow and green", "Quick-drying black ink"],
   },
   {
     id: "arcade-smart-gan-charger",

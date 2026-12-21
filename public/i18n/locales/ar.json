@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "موعود به رسميًا · لم يُكشف عن الاسم",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + كوب Arcade السحري + Arcade Polo T-Shirt + حزم ملصقات Arcade",
     "Trooper · Confirmed 4": "Trooper · مؤكد 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + حقيبة ظهر Arcade",
     "Ranger · Confirmed 5": "Ranger · مؤكد 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "سترة Weather-Shield + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + حزم ملصقات Arcade",
     "Champion · Confirmed 6": "Champion · مؤكد 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + شاحن Arcade الذكي GaN + طقم أقلام Arcade",
     "Legend · Confirmed 8": "Legend · مؤكد 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · تقدير سابق ≈7 قطع",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "طقم أقلام Arcade",
     "11 holographic stickers · A4": "11 ملصقًا هولوغرافيًا · A4",
     "Waterproof die-cut vinyl": "فينيل مقصوص حسب الشكل ومقاوم للماء",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "حزم ملصقات Arcade (Champion & Legend)",
     "December 21, 2026": "21 ديسمبر 2026",
     "Reported December 21, 2026": "ورد الخبر في 21 ديسمبر 2026",
-    "Revealed December 21, 2026": "تاريخ الكشف 21 ديسمبر 2026"
+    "Revealed December 21, 2026": "تاريخ الكشف 21 ديسمبر 2026",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 قطع",
+    "Blue, red, yellow and green": "أزرق وأحمر وأصفر وأخضر",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "التصاميم · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "عضو منذ {value}",

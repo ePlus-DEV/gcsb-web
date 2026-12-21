@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "आधिकारिक वादा · नाम अभी घोषित नहीं",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Arcade मैजिक मग + Arcade Polo T-Shirt + Arcade स्टिकर पैक",
     "Trooper · Confirmed 4": "Trooper · पुष्टि हुई 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Arcade बैकपैक",
     "Ranger · Confirmed 5": "Ranger · पुष्टि हुई 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Weather-Shield जैकेट + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade स्टिकर पैक",
     "Champion · Confirmed 6": "Champion · पुष्टि हुई 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Arcade स्मार्ट GaN चार्जर + Arcade पेन सेट",
     "Legend · Confirmed 8": "Legend · पुष्टि हुई 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · पिछले सीज़न के आधार पर लगभग 7 आइटम",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Arcade पेन सेट",
     "11 holographic stickers · A4": "11 होलोग्राफिक स्टिकर · A4",
     "Waterproof die-cut vinyl": "वॉटरप्रूफ़ डाई-कट विनाइल",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Arcade स्टिकर पैक (Champion & Legend)",
     "December 21, 2026": "21 दिसंबर 2026",
     "Reported December 21, 2026": "21 दिसंबर 2026 को रिपोर्ट किया गया",
-    "Revealed December 21, 2026": "घोषणा 21 दिसंबर 2026"
+    "Revealed December 21, 2026": "घोषणा 21 दिसंबर 2026",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 आइटम",
+    "Blue, red, yellow and green": "नीला, लाल, पीला और हरा",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "डिज़ाइन · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "{value} से सदस्य",

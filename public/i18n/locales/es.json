@@ -766,14 +766,13 @@
     "Officially promised · name not revealed": "Prometido oficialmente · nombre sin revelar",
     "Arcade Travel Bottle + Arcade Magic Mug + Arcade Polo T-Shirt + Arcade Sticker Packs": "Arcade Travel Bottle + Taza mágica Arcade + Arcade Polo T-Shirt + Paquetes de pegatinas Arcade",
     "Trooper · Confirmed 4": "Trooper · Confirmados 4",
-    "Trooper + Arcade Backpack": "Trooper + Arcade Backpack",
+    "Trooper + Arcade Backpack": "Trooper + Mochila Arcade",
     "Ranger · Confirmed 5": "Ranger · Confirmados 5",
     "Weather-Shield Jacket + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Arcade Sticker Packs": "Chaqueta Weather-Shield + Arcade PopUp Pro + LumiSnap + Arcade TechPack + Arcade Vacuum Tumbler + Paquetes de pegatinas Arcade",
     "Champion · Confirmed 6": "Champion · Confirmados 6",
     "Champion + Arcade Smart GaN Charger + Arcade Pen Set": "Champion + Cargador GaN inteligente de Arcade + Set de bolígrafos Arcade",
     "Legend · Confirmed 8": "Legend · Confirmados 8",
     "Champion + 2 · historical estimate ≈7 items": "Champion + 2 · estimación histórica ≈7 artículos",
-    "Legend 2025 · 7": "Legend 2025 · 7",
     "Arcade Pen Set": "Set de bolígrafos Arcade",
     "11 holographic stickers · A4": "11 pegatinas holográficas · A4",
     "Waterproof die-cut vinyl": "Vinilo troquelado resistente al agua",
@@ -783,7 +782,10 @@
     "Arcade Sticker Packs (Champion & Legend)": "Paquetes de pegatinas Arcade (Champion & Legend)",
     "December 21, 2026": "21 de diciembre de 2026",
     "Reported December 21, 2026": "Notificado el 21 de diciembre de 2026",
-    "Revealed December 21, 2026": "Presentado el 21 de diciembre de 2026"
+    "Revealed December 21, 2026": "Presentado el 21 de diciembre de 2026",
+    "Legend 2025 · 7 items": "Legend 2025 · 7 artículos",
+    "Blue, red, yellow and green": "Azul, rojo, amarillo y verde",
+    "Designs · Google Cloud · Google Skills Arcade · Gemini · GEAR": "Diseños · Google Cloud · Google Skills Arcade · Gemini · GEAR"
   },
   "dynamic": {
     "memberSince": "Miembro desde {value}",
