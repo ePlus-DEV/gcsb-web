@@ -612,7 +612,8 @@ export default function RedesignCalculator({
 
   const nextMilestone =
     displayMilestones.find((tier) => points < tier.points) ??
-    displayMilestones[displayMilestones.length - 1]
+    displayMilestones[displayMilestones.length - 1] ??
+    { points, maxPoints: null, league: "Tier rules unavailable", slots: 0, spotsLeft: null }
   const pointsToNextTier = Math.max(0, nextMilestone.points - points)
   const maxTierPoints = displayMilestones[displayMilestones.length - 1]?.points ?? 0
   const hasReachedMaxTier = maxTierPoints > 0 && points >= maxTierPoints
@@ -620,9 +621,11 @@ export default function RedesignCalculator({
     ? maxTierPoints
     : qualifiedMilestone?.points ?? 0
   const goalRange = Math.max(1, nextMilestone.points - goalStartPoints)
-  const goalProgress = hasReachedMaxTier
-    ? 100
-    : Math.min(100, Math.max(0, ((points - goalStartPoints) / goalRange) * 100))
+  const goalProgress = displayMilestones.length === 0
+    ? 0
+    : hasReachedMaxTier
+      ? 100
+      : Math.min(100, Math.max(0, ((points - goalStartPoints) / goalRange) * 100))
 
   async function analyzeProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
