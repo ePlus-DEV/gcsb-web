@@ -403,6 +403,15 @@ export default function ArcadeEmbedWidget() {
     }, selectedSeason)
   }
 
+  function changeWidgetSeason(season: string) {
+    requestIdRef.current += 1
+    setLoading(false)
+    setSelectedSeason(season)
+    persistSeasonChoice(season)
+    setResult(loadSeasonSnapshot(normalizeProfileUrl(profileUrl), season))
+    setError("")
+  }
+
   function checkAnotherProfile() {
     requestIdRef.current += 1
     setLoading(false)
@@ -427,6 +436,19 @@ export default function ArcadeEmbedWidget() {
         .arcade-widget-facilitator-option small{font-size:.66rem;opacity:.7}
         .arcade-widget-form>.arcade-widget-input{order:1}
         .arcade-widget-form>button[type="submit"]{order:3;grid-column:1/-1;position:relative;z-index:2;pointer-events:auto}
+        .arcade-widget-season-row{padding:8px 16px 0}
+        .arcade-widget-season-picker{position:relative;width:max-content;max-width:100%;font-size:.75rem}
+        .arcade-widget-season-picker>summary{display:flex;align-items:center;gap:7px;min-height:34px;max-width:100%;padding:7px 11px;cursor:pointer;border-radius:999px;border:1px solid var(--arcade-border,rgba(148,163,184,.22));background:var(--arcade-panel-soft,rgba(99,102,241,.08));list-style:none}
+        .arcade-widget-season-picker>summary::-webkit-details-marker{display:none}
+        .arcade-widget-season-picker>summary>span:first-child{opacity:.65}
+        .arcade-widget-season-picker>summary strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+        .arcade-widget-season-picker>summary>span:last-child{flex:none}
+        .arcade-widget-season-options{position:absolute;z-index:40;top:calc(100% + 6px);left:0;min-width:min(280px,calc(100vw - 44px));max-width:min(340px,calc(100vw - 44px));padding:6px;border-radius:12px;border:1px solid var(--arcade-border,rgba(148,163,184,.22));background:var(--arcade-card,#17182e);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+        .arcade-widget-season-options button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer;font-size:.76rem}
+        .arcade-widget-season-options button:hover,.arcade-widget-season-options button.is-selected{background:var(--arcade-panel-soft,rgba(99,102,241,.15))}
+        .arcade-widget-season-options small{opacity:.65;white-space:nowrap}
+        .arcade-widget-season-options p{padding:8px;font-size:.73rem;opacity:.7}
+        .arcade-widget-season-picker>summary:focus-visible,.arcade-widget-season-options button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
         @keyframes arcade-widget-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @media(max-width:640px){.arcade-widget-facilitator-options{grid-template-columns:1fr}}
         @media(prefers-reduced-motion:reduce){.arcade-widget-marquee{white-space:normal}.arcade-widget-marquee-track{animation:none;display:flex;flex-wrap:wrap;gap:8px 16px}}
@@ -446,13 +468,30 @@ export default function ArcadeEmbedWidget() {
           </a>
         </div>
 
-        <div style={{ padding: "8px 16px" }}>
-          <label htmlFor="widget-arcade-season" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Arcade season</label>
-          <select id="widget-arcade-season" aria-label="Choose Arcade season" style={{ width: "100%", padding: 10, borderRadius: 8 }} value={selectedSeason} onChange={event => { const season = event.target.value; requestIdRef.current++; setLoading(false); setSelectedSeason(season); persistSeasonChoice(season); const cached = loadSeasonSnapshot(profileUrl, season); setResult(cached); setError(""); }}>
-            <option value="">Automatic (current season)</option>
-            {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason) && <option value={selectedSeason} disabled>{selectedSeason} (unavailable)</option>}
-            {availableSeasons.map(season => <option value={season.id} key={season.id} disabled={!season.queryEnabled}>{season.name} — {season.status}</option>)}
-          </select>
+        <div className="arcade-widget-season-row">
+          <details className="arcade-widget-season-picker">
+            <summary aria-label="Choose Arcade season">
+              <span>Season</span>
+              <strong>{selectedSeason
+                ? (availableSeasons.find(season => season.id === selectedSeason)?.name || selectedSeason)
+                : `Automatic · ${availableSeasons.find(season => season.status === "active" && season.queryEnabled)?.name || "current"}`}</strong>
+              <span aria-hidden="true">⌄</span>
+            </summary>
+            <div className="arcade-widget-season-options" role="group" aria-label="Select Arcade season">
+              <button type="button" aria-pressed={!selectedSeason} className={!selectedSeason ? "is-selected" : ""}
+                onClick={event => { changeWidgetSeason(""); event.currentTarget.closest("details")?.removeAttribute("open") }}>Automatic <small>Current season</small></button>
+              {availableSeasons.filter(season => season.queryEnabled).map(season => (
+                <button key={season.id} type="button" aria-pressed={selectedSeason === season.id}
+                  className={selectedSeason === season.id ? "is-selected" : ""}
+                  onClick={event => { changeWidgetSeason(season.id); event.currentTarget.closest("details")?.removeAttribute("open") }}>
+                  {season.name} <small>{season.status}</small>
+                </button>
+              ))}
+              {selectedSeason && !availableSeasons.some(season => season.id === selectedSeason && season.queryEnabled) && (
+                <p role="status">This season is unavailable from Hub.</p>
+              )}
+            </div>
+          </details>
         </div>
         {!result ? (
           <>
