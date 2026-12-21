@@ -548,7 +548,18 @@ export default function RedesignCalculator({
   const profileName = profile?.userName || "Google Skills learner"
   const profileImage = profile?.profileImage
   const memberSince = profile?.memberSince
-  const qualifiedMilestone = getQualifiedMilestone(points, milestones)
+  // Future seasons must use their own tier thresholds, never 2026's
+  // static slots/tier catalog. Unpublished rules are shown without a tier.
+  const displayMilestones = useMemo<ArcadeMilestone[]>(() => {
+    const season = result?.season
+    if (!season?.id || season.id === "2026") return milestones
+    return (season.tiers ?? [])
+      .filter(tier => Number.isFinite(tier.points) && typeof tier.league === "string")
+      .map(tier => ({ points: tier.points, league: tier.league, maxPoints: null, slots: 0, spotsLeft: null }))
+      .sort((left, right) => left.points - right.points)
+  }, [result?.season, milestones])
+  const displayMilestonesLive = !result?.season?.id || result.season.id === "2026" ? milestonesLive : false
+  const qualifiedMilestone = getQualifiedMilestone(points, displayMilestones)
   const scoreComplete = result?.beta?.scoreComplete ?? true
   const unknownBadgeCount = numeric(result?.beta?.unknownBadgeCount)
   const unknownBadges = result?.beta?.unknownBadges ?? []
@@ -600,10 +611,10 @@ export default function RedesignCalculator({
   const recentBadges = badges.filter((badge) => badge.dateEarned).slice(0, 4)
 
   const nextMilestone =
-    milestones.find((tier) => points < tier.points) ??
-    milestones[milestones.length - 1]
+    displayMilestones.find((tier) => points < tier.points) ??
+    displayMilestones[displayMilestones.length - 1]
   const pointsToNextTier = Math.max(0, nextMilestone.points - points)
-  const maxTierPoints = milestones[milestones.length - 1]?.points ?? 0
+  const maxTierPoints = displayMilestones[displayMilestones.length - 1]?.points ?? 0
   const hasReachedMaxTier = maxTierPoints > 0 && points >= maxTierPoints
   const goalStartPoints = hasReachedMaxTier
     ? maxTierPoints
@@ -1160,8 +1171,8 @@ export default function RedesignCalculator({
             </div>
 
             <DashboardTiers
-              milestones={milestones}
-              milestonesLive={milestonesLive}
+              milestones={displayMilestones}
+              milestonesLive={displayMilestonesLive}
               slotHistory={slotHistory}
               catalog={activeHistoryLanguage.catalog}
               locale={activeHistoryLanguage.locale}
@@ -1177,8 +1188,8 @@ export default function RedesignCalculator({
       ) : (
         <GuestDashboard
           viewMode={viewMode}
-          milestones={milestones}
-          milestonesLive={milestonesLive}
+          milestones={displayMilestones}
+          milestonesLive={displayMilestonesLive}
           slotHistory={slotHistory}
           catalog={activeHistoryLanguage.catalog}
           locale={activeHistoryLanguage.locale}
