@@ -259,7 +259,7 @@ function SharedProfileContent() {
       games: numeric(state.data.faciCounts?.faciGame),
       skills: numeric(state.data.faciCounts?.faciSkill),
     },
-    facilitatorParticipating,
+    facilitatorParticipating && (!state.data.season?.id || state.data.season.id === "2026"),
   )
   const points = facilitatorScore.totalPoints
   const facilitatorBonus = facilitatorScore.bonus
