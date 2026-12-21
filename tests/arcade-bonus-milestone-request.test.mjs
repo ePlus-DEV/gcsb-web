@@ -140,7 +140,7 @@ test("widget performs an initial check and keeps an explicit clickable score act
   assert.match(widgetComponent, /setProfileUrl\(initialProfileUrl\)/)
   assert.match(
     widgetComponent,
-    /void analyzeProfile\(initialProfileUrl, selection\)/,
+    /void analyzeProfile\(initialProfileUrl, selection, initialSeason\)/,
   )
   assert.match(widgetComponent, /async function checkScore\(\)/)
   assert.match(widgetComponent, /onClick=\{\(event\) => \{/)
