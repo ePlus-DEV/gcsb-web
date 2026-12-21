@@ -33,10 +33,11 @@ export default function ProfileAnalyzer({ seasonControl, blocked, catalog, value
           aria-invalid={Boolean(error)} aria-describedby={error ? "arcade-profile-error" : undefined} />
         {value && <button type="button" aria-label={copy.clearProfileUrl} onClick={() => onChange("")}><X /></button>}
       </div>
-      <button className="analyze-button" type="submit" disabled={blocked || loading}>
+      {blocked ? <button className="analyze-button" type="button" disabled>{copy.analyzeProfile}</button> :
+      <button className="analyze-button" type="submit" disabled={loading}>
         {loading ? <LoaderCircle className="spin" /> : <Trophy />}
         {loading ? copy.analyzing : copy.analyzeProfile}
-      </button>
+      </button>}
     </form>
     {error && <p id="arcade-profile-error" className="analyzer-error" role="alert">{error}</p>}
     <div className="analyzer-help-row">

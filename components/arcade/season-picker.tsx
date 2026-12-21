@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarDays } from "lucide-react"
+import { Calendar } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { SeasonCatalog } from "./season-selection"
 
@@ -13,7 +13,7 @@ export function SeasonPicker({ catalog, value, onChange }: Props) {
   return <>
     {options.length > 1 && <Select value={value || "__auto"} onValueChange={id => onChange(id === "__auto" ? "" : id)}>
       <SelectTrigger aria-label="Arcade season" style={{ width: "auto", maxWidth: "100%", gap: 8 }}>
-        <CalendarDays size={16} />
+        <Calendar size={16} />
         <SelectValue>{value ? current?.name : "Auto · " + defaultId}</SelectValue>
       </SelectTrigger>
       <SelectContent>
