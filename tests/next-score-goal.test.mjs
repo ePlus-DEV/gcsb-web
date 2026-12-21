@@ -22,6 +22,7 @@ const goalModule = evaluateTypeScript(
   `${qualifiedMilestoneSource}
 
 export function evaluateNextScoreGoal(points: number, milestones: any[]) {
+  const displayMilestones = milestones
   const qualifiedMilestone = getQualifiedMilestone(points, milestones)
 ${goalSource}
 
@@ -99,4 +100,11 @@ test("goal progress never falls below zero for unexpected negative input", () =>
   const actual = evaluate(-10)
   assert.equal(actual.goalProgress, 0)
   assert.equal(actual.pointsToNextTier, 60)
+})
+
+test("a future season without announced tiers has no fake progress", () => {
+  const result = goalModule.evaluateNextScoreGoal(20, [])
+  assert.equal(result.qualifiedMilestone, null)
+  assert.equal(result.goalProgress, 0)
+  assert.equal(result.pointsToNextTier, 0)
 })
