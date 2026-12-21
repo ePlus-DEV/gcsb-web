@@ -23,6 +23,7 @@ import {
   numeric,
 } from "@/components/arcade/model"
 import type { ArcadeApiResponse } from "@/components/arcade/model"
+import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, type SeasonOption } from "@/components/arcade/season-selection"
 import { CHROME_EXTENSION_URL, FIREFOX_EXTENSION_URL } from "@/lib/extension-store-urls"
 
 const DEFAULT_DASHBOARD_URL = "https://arcade.eplus.dev/"
@@ -224,12 +225,14 @@ export default function ArcadeEmbedWidget() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [result, setResult] = useState<ArcadeApiResponse | null>(null)
+  const [selectedSeason, setSelectedSeason] = useState("")
+  const [availableSeasons, setAvailableSeasons] = useState<SeasonOption[]>([])
   const [participating, setParticipating] = useState(false)
   const [bonusMilestoneCompleted, setBonusMilestoneCompleted] = useState(false)
   const requestIdRef = useRef(0)
 
   const analyzeProfile = useCallback(
-    async (normalized: string, selection: WidgetFacilitatorSelection) => {
+    async (normalized: string, selection: WidgetFacilitatorSelection, season: string) => {
       const requestId = ++requestIdRef.current
       setLoading(true)
       setError("")
@@ -240,7 +243,7 @@ export default function ArcadeEmbedWidget() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             url: normalized,
-            season: "2026",
+            ...(season ? { season } : {}),
             facilitator: {
               bonusMilestoneCompleted:
                 selection.participating && selection.bonusMilestoneCompleted,
@@ -260,6 +263,7 @@ export default function ArcadeEmbedWidget() {
         }
 
         if (requestId !== requestIdRef.current) return
+        if (!resultMatchesSeason(payload, season)) throw new Error("Hub returned a different season.")
 
         setProfileUrl(normalized)
         setResult(payload)
@@ -270,6 +274,7 @@ export default function ArcadeEmbedWidget() {
             DASHBOARD_STORAGE_KEY,
             JSON.stringify({ profileUrl: normalized, result: payload }),
           )
+          saveSeasonSnapshot(normalized, payload)
         } catch {
           // Persistence is optional. The mini checker still works without storage.
         }
@@ -286,6 +291,10 @@ export default function ArcadeEmbedWidget() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
+    const initialSeason = params.get("season") || storedSeasonChoice()
+    setSelectedSeason(initialSeason)
+    const seasonsController = new AbortController()
+    void loadArcadeSeasons(seasonsController.signal).then(setAvailableSeasons).catch(() => {})
     const requestedProfileUrl = normalizeProfileUrl(params.get("url") ?? "")
     const initialProfileUrl = isValidProfileUrl(requestedProfileUrl)
       ? requestedProfileUrl
@@ -308,11 +317,12 @@ export default function ArcadeEmbedWidget() {
       // Run the initial score check after restoring the controls so the widget
       // visibly enters its loading state instead of looking unresponsive.
       initialCheckTimer = window.setTimeout(() => {
-        void analyzeProfile(initialProfileUrl, selection)
+        void analyzeProfile(initialProfileUrl, selection, initialSeason)
       }, 0)
     }
 
     return () => {
+      seasonsController.abort()
       if (initialCheckTimer !== undefined) window.clearTimeout(initialCheckTimer)
       requestIdRef.current += 1
     }
@@ -388,7 +398,7 @@ export default function ArcadeEmbedWidget() {
     await analyzeProfile(normalized, {
       participating,
       bonusMilestoneCompleted: confirmedBonusMilestone,
-    })
+    }, selectedSeason)
   }
 
   function checkAnotherProfile() {
@@ -434,6 +444,13 @@ export default function ArcadeEmbedWidget() {
           </a>
         </div>
 
+        <div style={{ padding: "8px 16px" }}>
+          <label htmlFor="widget-arcade-season" style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Arcade season</label>
+          <select id="widget-arcade-season" aria-label="Choose Arcade season" style={{ width: "100%", padding: 10, borderRadius: 8 }} value={selectedSeason} onChange={event => { const season = event.target.value; requestIdRef.current++; setLoading(false); setSelectedSeason(season); persistSeasonChoice(season); const cached = loadSeasonSnapshot(profileUrl, season); setResult(cached); setError(""); }}>
+            <option value="">Automatic (current season)</option>
+            {availableSeasons.map(season => <option value={season.id} key={season.id} disabled={!season.queryEnabled}>{season.name} — {season.status}</option>)}
+          </select>
+        </div>
         {!result ? (
           <>
             <div className="arcade-widget-copy">

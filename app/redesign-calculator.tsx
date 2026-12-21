@@ -3,6 +3,7 @@
 import ArcadeBrandGamepad from "@/components/arcade/arcade-brand-gamepad"
 import Link from "next/link"
 import ProfileAnalyzer from "@/components/arcade/profile-analyzer"
+import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, type SeasonOption } from "@/components/arcade/season-selection"
 import { DashboardPanel, SectionTitle as PanelTitle, MetricStat as Stat } from "@/components/arcade/ui/dashboard-kit"
 import { profilePointSummary } from "@/components/arcade/profile-point-summary"
 import ReleasedPointsPanel from "@/components/arcade/released-points-panel"
@@ -211,6 +212,8 @@ export default function RedesignCalculator({
   const [guestProfileUrl, setGuestProfileUrl] = useState("")
   const [committedProfileUrl, setCommittedProfileUrl] = useState("")
   const [result, setResult] = useState<ArcadeApiResponse | null>(null)
+  const [selectedSeason, setSelectedSeason] = useState("")
+  const [availableSeasons, setAvailableSeasons] = useState<SeasonOption[]>([])
   const [viewMode, setViewMode] = useState<DashboardViewMode>("guest")
   const [usingPreviewFakeProfile, setUsingPreviewFakeProfile] = useState(false)
   const [viewModeRestored, setViewModeRestored] = useState(false)
@@ -320,6 +323,25 @@ export default function RedesignCalculator({
   }, [historyCatalog, historyLocale])
 
   const abortControllerRef = useRef<AbortController | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    setSelectedSeason(storedSeasonChoice())
+    void loadArcadeSeasons(controller.signal).then(setAvailableSeasons).catch(() => {})
+    return () => controller.abort()
+  }, [])
+  function chooseSeason(next: string) {
+    abortControllerRef.current?.abort()
+    setLoading(false)
+    setSelectedSeason(next)
+    persistSeasonChoice(next)
+    setError("")
+    if (committedProfileUrl) {
+      const cached = loadSeasonSnapshot(committedProfileUrl, next)
+      setResult(cached)
+      setViewMode(cached ? "profile" : "guest")
+      if (!cached) setGuestProfileUrl(committedProfileUrl)
+    }
+  }
 
   useEffect(() => {
     const stored = readStoredDashboard()
@@ -340,9 +362,13 @@ export default function RedesignCalculator({
 
     setProfileUrl(stored.profileUrl)
     setCommittedProfileUrl(stored.profileUrl)
-    setResult(stored.result)
+    const preferred = storedSeasonChoice()
+    const restored = !preferred || resultMatchesSeason(stored.result, preferred)
+      ? stored.result : loadSeasonSnapshot(stored.profileUrl, preferred)
+    setResult(restored)
     setUsingPreviewFakeProfile(false)
-    setViewMode(IS_PR_PREVIEW ? (storedViewMode ?? "profile") : "profile")
+    setViewMode(IS_PR_PREVIEW ? (storedViewMode ?? "profile") : (restored ? "profile" : "guest"))
+    if (!restored) setGuestProfileUrl(stored.profileUrl)
   }, [])
 
   useEffect(() => {
@@ -363,6 +389,7 @@ export default function RedesignCalculator({
         DASHBOARD_STORAGE_KEY,
         JSON.stringify({ profileUrl: committedProfileUrl, result }),
       )
+      saveSeasonSnapshot(committedProfileUrl, result)
       notifyDashboardChanged()
     } catch {
       // Storage is optional. The calculator still works without persistence.
@@ -608,7 +635,7 @@ export default function RedesignCalculator({
       const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: normalized, season: "2026" }),
+        body: JSON.stringify({ url: normalized, ...(selectedSeason ? { season: selectedSeason } : {}) }),
         signal: controller.signal,
       })
 
@@ -625,6 +652,7 @@ export default function RedesignCalculator({
         )
       }
 
+      if (!resultMatchesSeason(payload, selectedSeason)) throw new Error("The API returned a different Arcade season.")
       setProfileUrl(normalized)
       setCommittedProfileUrl(normalized)
       setResult(payload)
@@ -817,6 +845,14 @@ export default function RedesignCalculator({
           </div>
         </div>
 
+        <div style={{ maxWidth: 600, margin: "0 auto 12px", width: "100%" }}>
+          <label htmlFor="arcade-season-choice" style={{ display: "block", fontWeight: 700, marginBottom: 6 }}>Arcade season</label>
+          <select id="arcade-season-choice" value={selectedSeason} onChange={event => chooseSeason(event.target.value)} aria-label="Choose Arcade scoring season" style={{ width: "100%", padding: 12, borderRadius: 10, background: "var(--surface, #17152b)", color: "inherit", border: "1px solid var(--border, #6d6482)" }}>
+            <option value="">Automatic (current season)</option>
+            {availableSeasons.map(season => <option key={season.id} value={season.id} disabled={!season.queryEnabled}>{season.name} — {season.status}{!season.queryEnabled ? " (unavailable)" : ""}</option>)}
+          </select>
+          {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason && s.queryEnabled) && <p role="status">The selected season is not currently available from Hub.</p>}
+        </div>
         <ProfileAnalyzer
           catalog={activeHistoryLanguage.catalog}
           value={viewMode === "guest" ? guestProfileUrl : profileUrl}
