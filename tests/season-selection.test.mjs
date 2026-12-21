@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { evaluateTypeScript, readRepoFile } from "./helpers/typescript-source.mjs"
-const { parseCatalog, resolveChoice } = evaluateTypeScript(readRepoFile("components/arcade/season-selection.ts"))
+const { parseCatalog, resolveChoice, applyHistoryPolicy } = evaluateTypeScript(readRepoFile("components/arcade/season-selection.ts"))
 
 const old = { id:"2026", name:"2026", status:"ended", queryEnabled:true }
 const next = { ...old, id:"2027-s1", name:"S1", status:"active" }
@@ -21,4 +21,12 @@ test("Hub default, old pin, disabled pin and split seasons", () => {
   assert.equal(catalog.defaultId,"2027-s2")
   assert.equal(resolveChoice(catalog,"2026"),"2026")
   assert.equal(resolveChoice(catalog,"2025"),"")
+})
+
+test("history off follows the Hub default even with a saved old season", () => {
+  const catalog = parseCatalog({ defaultSeasonId: next.id, seasons: [old, next] })
+  const disabled = applyHistoryPolicy(catalog, false)
+  assert.deepEqual(disabled.options.map(s => s.id), [next.id])
+  assert.equal(resolveChoice(disabled, old.id), "")
+  assert.equal(resolveChoice(applyHistoryPolicy(catalog, true), old.id), old.id)
 })

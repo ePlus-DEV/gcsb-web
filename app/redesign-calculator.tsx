@@ -330,7 +330,7 @@ export default function RedesignCalculator({
       if (controller.signal.aborted) return
       const pin = storedSeasonChoice()
       const next = resolveChoice(catalog, pin)
-      if (pin !== next) persistSeasonChoice(next)
+      if (!catalog.historyDisabled && pin !== next) persistSeasonChoice(next)
       setSelectedSeason(next)
       setSeasonCatalog(catalog)
     }).catch(() => {})

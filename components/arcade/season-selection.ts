@@ -5,13 +5,30 @@ export const SEASON_PREFERENCE_KEY = "eplus-arcade-selected-season-v1"
 const HUB_SEASONS_URL = "https://hub.eplus.dev/api/arcade/seasons"
 export const AUTO_SEASON = ""
 
-export type SeasonCatalog = { options: SeasonOption[]; defaultId: string }
+export type SeasonCatalog = { options: SeasonOption[]; defaultId: string; historyDisabled?: boolean }
 
 export async function loadArcadeSeasons(signal: AbortSignal): Promise<SeasonCatalog> {
   const response = await fetch(HUB_SEASONS_URL, { signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]), cache: "no-store" })
   if (!response.ok) throw new Error("Season catalog unavailable")
   const data: unknown = await response.json()
-  return parseCatalog(data)
+  const catalog = parseCatalog(data)
+  if (catalog.options.length < 2) return catalog
+  // Don't hold automatic widget scoring behind a slow Firebase request.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const enabled = await Promise.race([
+      import("./program-countdown").then(module => module.webSeasonHistoryEnabled()).catch(() => false),
+      new Promise<boolean>(resolve => { timer = setTimeout(() => resolve(false), 4000) }),
+    ])
+    return applyHistoryPolicy(catalog, enabled)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export function applyHistoryPolicy(catalog: SeasonCatalog, enabled: boolean): SeasonCatalog {
+  if (enabled) return catalog
+  return { ...catalog, historyDisabled: true, options: catalog.options.filter(s => s.id === catalog.defaultId) }
 }
 
 export function parseCatalog(data: unknown): SeasonCatalog {

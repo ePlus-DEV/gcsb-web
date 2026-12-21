@@ -299,14 +299,14 @@ export default function ArcadeEmbedWidget() {
       if (seasonsController.signal.aborted) return null
       setSeasonCatalog(catalog)
       const pin = resolveChoice(catalog, requested)
-      if (!params.has("season") && requested !== pin) persistSeasonChoice(pin)
+      if (!catalog.historyDisabled && !params.has("season") && requested !== pin) persistSeasonChoice(pin)
       setSelectedSeason(pin)
-      if (params.get("season") && !catalog.options.some(s => s.id === requested)) {
+      if (!catalog.historyDisabled && params.get("season") && !catalog.options.some(s => s.id === requested)) {
         setError("Requested season unavailable.")
         return null
       }
       return catalog.options.length ? pin : null
-    }).catch(() => params.get("season") || "")
+    }).catch(() => "")
     const requestedProfileUrl = normalizeProfileUrl(params.get("url") ?? "")
     const initialProfileUrl = isValidProfileUrl(requestedProfileUrl)
       ? requestedProfileUrl

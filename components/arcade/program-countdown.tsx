@@ -169,9 +169,19 @@ function remoteBoolean(
   return value.getSource?.() === "remote" ? value.asBoolean() : fallback
 }
 
+let configRequest: ReturnType<typeof loadRemotePrograms> | undefined
+
+function sharedPrograms() {
+  return configRequest ??= loadRemotePrograms(defaultPrograms())
+}
+
+export async function webSeasonHistoryEnabled(): Promise<boolean> {
+  return (await sharedPrograms()).historyEnabled ?? true
+}
+
 async function loadRemotePrograms(
   fallbackPrograms: ProgramCountdownConfig[],
-): Promise<{ programs: ProgramCountdownConfig[]; source: CountdownSource }> {
+): Promise<{ programs: ProgramCountdownConfig[]; source: CountdownSource; historyEnabled?: boolean }> {
   if (isLocalEnvironment()) {
     return { programs: fallbackPrograms, source: "fallback" }
   }
@@ -203,6 +213,8 @@ async function loadRemotePrograms(
     const arcade = fallbackPrograms.find((item) => item.id === "arcade")!
 
     remoteConfig.defaultConfig = {
+      arcade_season_history_enabled: true,
+      arcade_season_web_enabled: true,
       countdown_deadline_facilitator: facilitator.deadline ?? "",
       countdown_enabled_facilitator: facilitator.enabled,
       countdown_deadline_arcade: arcade.deadline ?? "",
@@ -237,6 +249,9 @@ async function loadRemotePrograms(
     )
 
     return {
+      historyEnabled:
+        remoteBoolean(remoteModule, remoteConfig, "arcade_season_history_enabled", true) &&
+        remoteBoolean(remoteModule, remoteConfig, "arcade_season_web_enabled", true),
       source:
         facilitatorDeadline.source === "remote" || arcadeDeadline.source === "remote"
           ? "remote"
@@ -495,7 +510,7 @@ export default function ProgramCountdown() {
     setPrograms(fallbackPrograms)
     setSource("fallback")
 
-    void loadRemotePrograms(fallbackPrograms).then((resolved) => {
+    void sharedPrograms().then((resolved) => {
       if (!active) return
       setPrograms(resolved.programs)
       setSource(resolved.source)
