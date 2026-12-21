@@ -857,17 +857,38 @@ export default function RedesignCalculator({
             <span><ShieldCheck />{scoreCatalog.messages.publicDataOnly}</span>
             <span><BadgeCheck />{scoreCatalog.messages.noSignIn}</span>
           </div>
+          <details className="arcade-season-picker" id="arcade-season-picker">
+            <summary className="arcade-season-trigger" aria-label="Choose Arcade season">
+              <span className="arcade-season-trigger-label">Season</span>
+              <span className="arcade-season-trigger-value">
+                {selectedSeason
+                  ? (availableSeasons.find(season => season.id === selectedSeason)?.name || selectedSeason)
+                  : `Automatic · ${availableSeasons.find(season => season.status === "active" && season.queryEnabled)?.name || "latest available"}`}
+              </span>
+              <span className="arcade-season-trigger-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="arcade-season-menu" role="group" aria-label="Select scoring season">
+              <button type="button" className={selectedSeason === "" ? "arcade-season-option is-selected" : "arcade-season-option"}
+                aria-pressed={selectedSeason === ""}
+                onClick={event => { chooseSeason(""); event.currentTarget.closest("details")?.removeAttribute("open") }}>
+                <span><strong>Automatic</strong><small>Follow Hub's current season</small></span>
+                <span className="arcade-season-option-check" aria-hidden="true">{selectedSeason === "" ? "✓" : ""}</span>
+              </button>
+              {availableSeasons.filter(season => season.queryEnabled).map(season => (
+                <button key={season.id} type="button" className={selectedSeason === season.id ? "arcade-season-option is-selected" : "arcade-season-option"}
+                  aria-pressed={selectedSeason === season.id}
+                  onClick={event => { chooseSeason(season.id); event.currentTarget.closest("details")?.removeAttribute("open") }}>
+                  <span><strong>{season.name}</strong><small>{season.status === "ended" ? "Historical season" : season.status === "active" ? "Current season" : season.status}</small></span>
+                  <span className="arcade-season-option-check" aria-hidden="true">{selectedSeason === season.id ? "✓" : ""}</span>
+                </button>
+              ))}
+              {selectedSeason && !availableSeasons.some(season => season.id === selectedSeason && season.queryEnabled) && (
+                <p className="arcade-season-unavailable" role="status">This season is currently unavailable from Hub.</p>
+              )}
+            </div>
+          </details>
         </div>
 
-        <div style={{ maxWidth: 600, margin: "0 auto 12px", width: "100%" }}>
-          <label htmlFor="arcade-season-choice" style={{ display: "block", fontWeight: 700, marginBottom: 6 }}>Arcade season</label>
-          <select id="arcade-season-choice" value={selectedSeason} onChange={event => chooseSeason(event.target.value)} aria-label="Choose Arcade scoring season" style={{ width: "100%", padding: 12, borderRadius: 10, background: "var(--arcade-card)", color: "inherit", border: "1px solid var(--arcade-border)" }}>
-            <option value="">Automatic (current season)</option>
-            {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason) && <option value={selectedSeason} disabled>{selectedSeason} (unavailable)</option>}
-            {availableSeasons.map(season => <option key={season.id} value={season.id} disabled={!season.queryEnabled}>{season.name} — {season.status}{!season.queryEnabled ? " (unavailable)" : ""}</option>)}
-          </select>
-          {selectedSeason && !availableSeasons.some(s => s.id === selectedSeason && s.queryEnabled) && <p role="status">The selected season is not currently available from Hub.</p>}
-        </div>
         <ProfileAnalyzer
           catalog={activeHistoryLanguage.catalog}
           value={viewMode === "guest" ? guestProfileUrl : profileUrl}
