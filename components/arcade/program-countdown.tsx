@@ -176,14 +176,14 @@ function sharedPrograms() {
 }
 
 export async function webSeasonHistoryEnabled(): Promise<boolean> {
-  return (await sharedPrograms()).historyEnabled ?? true
+  return (await sharedPrograms()).historyEnabled
 }
 
 async function loadRemotePrograms(
   fallbackPrograms: ProgramCountdownConfig[],
-): Promise<{ programs: ProgramCountdownConfig[]; source: CountdownSource; historyEnabled?: boolean }> {
+): Promise<{ programs: ProgramCountdownConfig[]; source: CountdownSource; historyEnabled: boolean }> {
   if (isLocalEnvironment()) {
-    return { programs: fallbackPrograms, source: "fallback" }
+    return { programs: fallbackPrograms, source: "fallback", historyEnabled: true }
   }
 
   const config = firebaseConfig()
@@ -191,7 +191,7 @@ async function loadRemotePrograms(
     // Never hide a missing deployment setting behind a plausible countdown.
     // Do not print Firebase credentials.
     console.warn("Program countdown: Firebase browser config is incomplete; remote deadlines cannot be loaded.")
-    return { programs: fallbackPrograms, source: "fallback" }
+    return { programs: fallbackPrograms, source: "fallback", historyEnabled: false }
   }
 
   try {
@@ -283,7 +283,7 @@ async function loadRemotePrograms(
     }
   } catch (error) {
     console.warn("Program countdown Remote Config unavailable; using defaults.", error)
-    return { programs: fallbackPrograms, source: "fallback" }
+    return { programs: fallbackPrograms, source: "fallback", historyEnabled: false }
   }
 }
 
