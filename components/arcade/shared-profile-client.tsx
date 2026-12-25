@@ -14,6 +14,7 @@ import {
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { getFacilitatorAdjustedPoints } from "@/components/arcade/facilitator-points"
+import { resultMatchesSeason } from "@/components/arcade/season-selection"
 import {
   API_URL,
   OFFICIAL_MILESTONES,
@@ -53,9 +54,9 @@ function getDashboardHref(): string {
   return `${BASE_PATH}${locale}/`
 }
 
-function getTierProgress(points: number) {
-  const current = [...OFFICIAL_MILESTONES].reverse().find((tier) => points >= tier.points) ?? null
-  const next = OFFICIAL_MILESTONES.find((tier) => points < tier.points) ?? null
+function getTierProgress(points: number, milestones = OFFICIAL_MILESTONES) {
+  const current = [...milestones].reverse().find((tier) => points >= tier.points) ?? null
+  const next = milestones.find((tier) => points < tier.points) ?? null
   const lower = current?.points ?? 0
   const upper = next?.points ?? current?.points ?? 1
   const progress = next
@@ -192,6 +193,7 @@ function SharedProfileContent() {
   const searchParams = useSearchParams()
   const profileId = (searchParams.get("id") ?? "").trim()
   const facilitatorParticipating = searchParams.get("facilitator") === "1"
+  const selectedSeason = (searchParams.get("season") ?? "").trim()
   const [state, setState] = useState<State>({ status: "loading" })
   const [copied, setCopied] = useState(false)
 
@@ -215,12 +217,13 @@ function SharedProfileContent() {
         const response = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: profileUrl, season: "2026" }),
+          body: JSON.stringify({ url: profileUrl, ...(selectedSeason ? { season: selectedSeason } : {}) }),
           signal: controller.signal,
         })
         let payload: ArcadeApiResponse | null = null
         try { payload = await response.json() as ArcadeApiResponse } catch { /* stable error below */ }
         if (!response.ok || !payload?.success) throw new Error(payload?.message || "The profile could not be loaded.")
+        if (!resultMatchesSeason(payload, selectedSeason)) throw new Error("Hub returned a different Arcade season.")
         setState({ status: "ready", data: payload, profileUrl })
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") {
@@ -237,7 +240,7 @@ function SharedProfileContent() {
       window.clearTimeout(timeout)
       controller.abort()
     }
-  }, [profileId])
+  }, [profileId, selectedSeason])
 
   if (state.status === "loading") {
     return <main className="arcade-dashboard-page shared-score-page shared-state"><SharedProfileStyles /><div className="arcade-stars" aria-hidden="true" /><article className="shared-state-card"><LoaderCircle className="spin" /><h1>Loading Arcade score…</h1><p>Fetching points, badges and tier information.</p></article></main>
@@ -256,7 +259,7 @@ function SharedProfileContent() {
       games: numeric(state.data.faciCounts?.faciGame),
       skills: numeric(state.data.faciCounts?.faciSkill),
     },
-    facilitatorParticipating,
+    facilitatorParticipating && (!state.data.season?.id || state.data.season.id === "2026"),
   )
   const points = facilitatorScore.totalPoints
   const facilitatorBonus = facilitatorScore.bonus
@@ -267,7 +270,11 @@ function SharedProfileContent() {
     ...(state.data.completion ?? []),
     ...(state.data.special ?? []),
   ]
-  const tier = getTierProgress(points)
+  const resolvedSeason = state.data.season?.id || selectedSeason || "2026"
+  const selectedTiers = resolvedSeason === "2026"
+    ? OFFICIAL_MILESTONES
+    : (state.data.season?.tiers ?? []).map(entry => ({...entry, maxPoints: null, slots: 0, spotsLeft: null}))
+  const tier = getTierProgress(points, selectedTiers)
   const recentBadges = [...badges]
     .sort((a, b) => {
       const aDate = a.dateEarned ? Date.parse(a.dateEarned) : 0
@@ -317,7 +324,7 @@ function SharedProfileContent() {
           <div className="shared-hero-main">
             <div className="shared-person">
               {profileImage ? <img className="shared-avatar" src={profileImage} alt={`${profileName} profile`} referrerPolicy="no-referrer" /> : <span className="shared-avatar shared-avatar-fallback">{profileName.slice(0,1).toUpperCase()}</span>}
-              <div className="shared-copy"><p className="shared-kicker"><Sparkles /> Google Cloud Arcade 2026</p><h1>{profileName}</h1><p className="shared-meta">{profile?.memberSince ? `Member since ${profile.memberSince}` : "Google Skills public profile"}</p><span className="shared-tier-pill"><Trophy /> {tier.current?.league ?? "No tier yet"}</span></div>
+              <div className="shared-copy"><p className="shared-kicker"><Sparkles /> Google Cloud Arcade {resolvedSeason}</p><h1>{profileName}</h1><p className="shared-meta">{profile?.memberSince ? `Member since ${profile.memberSince}` : "Google Skills public profile"}</p><span className="shared-tier-pill"><Trophy /> {tier.current?.league ?? "No tier yet"}</span></div>
             </div>
             <div className="shared-actions"><button className="shared-action is-primary" type="button" onClick={shareProfile}><Share /> Share score</button><a className="shared-action" href={state.profileUrl} target="_blank" rel="noreferrer noopener">Google Skills <ExternalLink /></a></div>
           </div>
@@ -335,7 +342,7 @@ function SharedProfileContent() {
           <article className="shared-panel">
             <div className="shared-panel-heading"><h2><Trophy /> Arcade tier</h2></div>
             <h3 className="shared-tier-title">{tier.current?.league ?? "No tier yet"}</h3>
-            <p className="shared-tier-range">{tier.current ? tierRangeLabel(tier.current) : `${OFFICIAL_MILESTONES[0].points} points required`}</p>
+            <p className="shared-tier-range">{tier.current ? tierRangeLabel(tier.current) : (selectedTiers[0] ? `${selectedTiers[0].points} points required` : "Tier rules not published")}</p>
             <div className="shared-progress-head"><span>{tier.next ? `Next: ${tier.next.league}` : "Highest tier reached"}</span><strong>{tier.next ? `${formatNumber(points)} / ${tier.next.points}` : `${formatNumber(points)} pts`}</strong></div>
             <div className="shared-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(tier.progress)}><div className="shared-progress-fill" style={{ width: `${tier.progress}%` }} /></div>
             <p className="shared-progress-note">{tier.next ? `${formatNumber(tier.remaining)} points remaining` : "Maximum Arcade tier reached"}</p>

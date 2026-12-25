@@ -11,7 +11,7 @@ const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "")
 
 function getShareUrl(): string {
   const raw = window.localStorage.getItem(DASHBOARD_STORAGE_KEY)
-  const parsed = raw ? JSON.parse(raw) as { profileUrl?: string } : null
+  const parsed = raw ? JSON.parse(raw) as { profileUrl?: string; result?: { season?: { id?: string } } } : null
   const match = parsed?.profileUrl?.match(PROFILE_ID_PATTERN)
   if (!match?.[1]) throw new Error("Profile ID unavailable")
 
@@ -25,6 +25,9 @@ function getShareUrl(): string {
   if (BASE_PATH) {
     shareUrl.searchParams.set("id", match[1])
   }
+
+  const season = parsed?.result?.season?.id
+  if (season) shareUrl.searchParams.set("season", season)
 
   const facilitatorParticipating = readFacilitatorParticipation(parsed?.profileUrl)
   if (facilitatorParticipating) {

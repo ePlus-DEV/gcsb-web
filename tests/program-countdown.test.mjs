@@ -122,3 +122,10 @@ test("unconfigured Facilitator never shows a season-end timer and reports missin
   assert.match(deadline, /source: "unconfigured"/)
   assert.match(deadline, /source: "season-fallback"/)
 })
+
+test("production Firebase failures hide history without disabling countdown fallbacks", () => {
+  assert.equal(countdown.match(/source: "fallback", historyEnabled: false/g)?.length, 2)
+  assert.doesNotMatch(countdown, /historyEnabled \?\? true/)
+  assert.match(countdown, /"arcade_season_history_enabled", true/)
+  assert.match(countdown, /"arcade_season_web_enabled", true/)
+})

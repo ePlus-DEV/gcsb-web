@@ -23,6 +23,8 @@ import {
   numeric,
 } from "@/components/arcade/model"
 import type { ArcadeApiResponse } from "@/components/arcade/model"
+import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, resolveChoice, type SeasonCatalog } from "@/components/arcade/season-selection"
+import { SeasonPicker } from "@/components/arcade/season-picker"
 import { CHROME_EXTENSION_URL, FIREFOX_EXTENSION_URL } from "@/lib/extension-store-urls"
 
 const DEFAULT_DASHBOARD_URL = "https://arcade.eplus.dev/"
@@ -224,12 +226,14 @@ export default function ArcadeEmbedWidget() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [result, setResult] = useState<ArcadeApiResponse | null>(null)
+  const [selectedSeason, setSelectedSeason] = useState("")
+  const [seasonCatalog, setSeasonCatalog] = useState<SeasonCatalog | null>(null)
   const [participating, setParticipating] = useState(false)
   const [bonusMilestoneCompleted, setBonusMilestoneCompleted] = useState(false)
   const requestIdRef = useRef(0)
 
   const analyzeProfile = useCallback(
-    async (normalized: string, selection: WidgetFacilitatorSelection) => {
+    async (normalized: string, selection: WidgetFacilitatorSelection, season: string) => {
       const requestId = ++requestIdRef.current
       setLoading(true)
       setError("")
@@ -240,7 +244,7 @@ export default function ArcadeEmbedWidget() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             url: normalized,
-            season: "2026",
+            ...(season ? { season } : {}),
             facilitator: {
               bonusMilestoneCompleted:
                 selection.participating && selection.bonusMilestoneCompleted,
@@ -260,6 +264,7 @@ export default function ArcadeEmbedWidget() {
         }
 
         if (requestId !== requestIdRef.current) return
+        if (!resultMatchesSeason(payload, season)) throw new Error("Hub returned a different season.")
 
         setProfileUrl(normalized)
         setResult(payload)
@@ -270,6 +275,7 @@ export default function ArcadeEmbedWidget() {
             DASHBOARD_STORAGE_KEY,
             JSON.stringify({ profileUrl: normalized, result: payload }),
           )
+          saveSeasonSnapshot(normalized, payload)
         } catch {
           // Persistence is optional. The mini checker still works without storage.
         }
@@ -286,6 +292,21 @@ export default function ArcadeEmbedWidget() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
+    const seasonsController = new AbortController()
+    const requested = params.get("season") || storedSeasonChoice()
+    const initialRequest = requestIdRef.current
+    const ready = loadArcadeSeasons(seasonsController.signal).then(catalog => {
+      if (seasonsController.signal.aborted) return null
+      setSeasonCatalog(catalog)
+      const pin = resolveChoice(catalog, requested)
+      if (!catalog.historyDisabled && !params.has("season") && requested !== pin) persistSeasonChoice(pin)
+      setSelectedSeason(pin)
+      if (!catalog.historyDisabled && params.get("season") && !catalog.options.some(s => s.id === requested)) {
+        setError("Requested season unavailable.")
+        return null
+      }
+      return catalog.options.length ? pin : null
+    }).catch(() => "")
     const requestedProfileUrl = normalizeProfileUrl(params.get("url") ?? "")
     const initialProfileUrl = isValidProfileUrl(requestedProfileUrl)
       ? requestedProfileUrl
@@ -307,12 +328,17 @@ export default function ArcadeEmbedWidget() {
 
       // Run the initial score check after restoring the controls so the widget
       // visibly enters its loading state instead of looking unresponsive.
-      initialCheckTimer = window.setTimeout(() => {
-        void analyzeProfile(initialProfileUrl, selection)
-      }, 0)
+      void ready.then(initialSeason => {
+        if (initialSeason === null || seasonsController.signal.aborted || requestIdRef.current !== initialRequest) return
+        initialCheckTimer = window.setTimeout(() => {
+          if (requestIdRef.current !== initialRequest) return
+          void analyzeProfile(initialProfileUrl, selection, initialSeason)
+        }, 0)
+      })
     }
 
     return () => {
+      seasonsController.abort()
       if (initialCheckTimer !== undefined) window.clearTimeout(initialCheckTimer)
       requestIdRef.current += 1
     }
@@ -329,12 +355,14 @@ export default function ArcadeEmbedWidget() {
           games: numeric(result.faciCounts?.faciGame),
           skills: numeric(result.faciCounts?.faciSkill),
         },
-        participating,
-        confirmedBonusMilestone,
+        participating && (!result.season?.id || result.season.id === "2026"),
+        confirmedBonusMilestone && (!result.season?.id || result.season.id === "2026"),
       )
     : null
   const totalPoints = facilitatorScore?.totalPoints ?? basePoints
-  const tier = getTier(totalPoints)
+  const seasonTiers = result?.season?.id && result.season.id !== "2026" ? result.season.tiers ?? [] : null
+  const currentSeasonTier = seasonTiers ? [...seasonTiers].sort((a, b) => b.points - a.points).find(level => totalPoints >= level.points) : null
+  const tier = seasonTiers ? { points: currentSeasonTier?.points ?? 0, name: currentSeasonTier?.league ?? "No tier yet" } : getTier(totalPoints)
   const badgeCount = result?.beta?.profileBadgeCount != null
     ? numeric(result.beta.profileBadgeCount)
     : (result?.badges?.length ?? 0)
@@ -372,6 +400,7 @@ export default function ArcadeEmbedWidget() {
   }
 
   async function checkScore() {
+    if (seasonCatalog?.options.length === 0) return
     if (loading) return
 
     const normalized = normalizeProfileUrl(profileUrl)
@@ -388,7 +417,16 @@ export default function ArcadeEmbedWidget() {
     await analyzeProfile(normalized, {
       participating,
       bonusMilestoneCompleted: confirmedBonusMilestone,
-    })
+    }, selectedSeason)
+  }
+
+  function changeWidgetSeason(season: string) {
+    requestIdRef.current += 1
+    setLoading(false)
+    setSelectedSeason(season)
+    persistSeasonChoice(season)
+    setResult(loadSeasonSnapshot(normalizeProfileUrl(profileUrl), season))
+    setError("")
   }
 
   function checkAnotherProfile() {
@@ -434,6 +472,7 @@ export default function ArcadeEmbedWidget() {
           </a>
         </div>
 
+        {seasonCatalog && <SeasonPicker catalog={seasonCatalog} value={selectedSeason} onChange={changeWidgetSeason} />}
         {!result ? (
           <>
             <div className="arcade-widget-copy">
@@ -509,7 +548,7 @@ export default function ArcadeEmbedWidget() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || seasonCatalog?.options.length === 0}
                 onClick={(event) => {
                   event.preventDefault()
                   void checkScore()

@@ -3,6 +3,8 @@
 import ArcadeBrandGamepad from "@/components/arcade/arcade-brand-gamepad"
 import Link from "next/link"
 import ProfileAnalyzer from "@/components/arcade/profile-analyzer"
+import { loadArcadeSeasons, storedSeasonChoice, persistSeasonChoice, resultMatchesSeason, saveSeasonSnapshot, loadSeasonSnapshot, resolveChoice, type SeasonCatalog } from "@/components/arcade/season-selection"
+import { SeasonPicker } from "@/components/arcade/season-picker"
 import { DashboardPanel, SectionTitle as PanelTitle, MetricStat as Stat } from "@/components/arcade/ui/dashboard-kit"
 import { profilePointSummary } from "@/components/arcade/profile-point-summary"
 import ReleasedPointsPanel from "@/components/arcade/released-points-panel"
@@ -211,6 +213,8 @@ export default function RedesignCalculator({
   const [guestProfileUrl, setGuestProfileUrl] = useState("")
   const [committedProfileUrl, setCommittedProfileUrl] = useState("")
   const [result, setResult] = useState<ArcadeApiResponse | null>(null)
+  const [selectedSeason, setSelectedSeason] = useState("")
+  const [seasonCatalog, setSeasonCatalog] = useState<SeasonCatalog | null>(null)
   const [viewMode, setViewMode] = useState<DashboardViewMode>("guest")
   const [usingPreviewFakeProfile, setUsingPreviewFakeProfile] = useState(false)
   const [viewModeRestored, setViewModeRestored] = useState(false)
@@ -320,6 +324,43 @@ export default function RedesignCalculator({
   }, [historyCatalog, historyLocale])
 
   const abortControllerRef = useRef<AbortController | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadArcadeSeasons(controller.signal).then(catalog => {
+      if (controller.signal.aborted) return
+      const pin = storedSeasonChoice()
+      const next = resolveChoice(catalog, pin)
+      if (!catalog.historyDisabled && pin !== next) persistSeasonChoice(next)
+      setSelectedSeason(next)
+      setSeasonCatalog(catalog)
+    }).catch(() => {})
+    return () => controller.abort()
+  }, [])
+  useEffect(() => {
+    if (!seasonCatalog || usingPreviewFakeProfile || !result) return
+    const expected = selectedSeason || seasonCatalog.defaultId
+    if (expected && resultMatchesSeason(result, expected)) return
+    const cached = loadSeasonSnapshot(committedProfileUrl, expected)
+    setResult(cached)
+    if (!cached) {
+      setGuestProfileUrl(committedProfileUrl)
+      setViewMode("guest")
+    }
+  }, [seasonCatalog, selectedSeason, result, committedProfileUrl, usingPreviewFakeProfile])
+
+  function chooseSeason(next: string) {
+    abortControllerRef.current?.abort()
+    setLoading(false)
+    setSelectedSeason(next)
+    persistSeasonChoice(next)
+    setError("")
+    if (committedProfileUrl) {
+      const cached = loadSeasonSnapshot(committedProfileUrl, next || seasonCatalog?.defaultId || "")
+      setResult(cached)
+      setViewMode(cached ? "profile" : "guest")
+      if (!cached) setGuestProfileUrl(committedProfileUrl)
+    }
+  }
 
   useEffect(() => {
     const stored = readStoredDashboard()
@@ -340,9 +381,13 @@ export default function RedesignCalculator({
 
     setProfileUrl(stored.profileUrl)
     setCommittedProfileUrl(stored.profileUrl)
-    setResult(stored.result)
+    const preferred = storedSeasonChoice()
+    const restored = !preferred || resultMatchesSeason(stored.result, preferred)
+      ? stored.result : loadSeasonSnapshot(stored.profileUrl, preferred)
+    setResult(restored)
     setUsingPreviewFakeProfile(false)
-    setViewMode(IS_PR_PREVIEW ? (storedViewMode ?? "profile") : "profile")
+    setViewMode(IS_PR_PREVIEW ? (storedViewMode ?? "profile") : (restored ? "profile" : "guest"))
+    if (!restored) setGuestProfileUrl(stored.profileUrl)
   }, [])
 
   useEffect(() => {
@@ -363,6 +408,7 @@ export default function RedesignCalculator({
         DASHBOARD_STORAGE_KEY,
         JSON.stringify({ profileUrl: committedProfileUrl, result }),
       )
+      saveSeasonSnapshot(committedProfileUrl, result)
       notifyDashboardChanged()
     } catch {
       // Storage is optional. The calculator still works without persistence.
@@ -513,7 +559,7 @@ export default function RedesignCalculator({
       games: numeric(result?.faciCounts?.faciGame),
       skills: numeric(result?.faciCounts?.faciSkill),
     },
-    facilitatorParticipating,
+    facilitatorParticipating && (!result?.season?.id || result.season.id === "2026"),
   )
   const facilitatorBonus = facilitatorScore.bonus
   const points = facilitatorScore.totalPoints
@@ -521,7 +567,18 @@ export default function RedesignCalculator({
   const profileName = profile?.userName || "Google Skills learner"
   const profileImage = profile?.profileImage
   const memberSince = profile?.memberSince
-  const qualifiedMilestone = getQualifiedMilestone(points, milestones)
+  // Future seasons must use their own tier thresholds, never 2026's
+  // static slots/tier catalog. Unpublished rules are shown without a tier.
+  const displayMilestones = useMemo<ArcadeMilestone[]>(() => {
+    const season = result?.season
+    if (!season?.id || season.id === "2026") return milestones
+    return (season.tiers ?? [])
+      .filter(tier => Number.isFinite(tier.points) && typeof tier.league === "string")
+      .map(tier => ({ points: tier.points, league: tier.league, maxPoints: null, slots: 0, spotsLeft: null }))
+      .sort((left, right) => left.points - right.points)
+  }, [result?.season, milestones])
+  const displayMilestonesLive = !result?.season?.id || result.season.id === "2026" ? milestonesLive : false
+  const qualifiedMilestone = getQualifiedMilestone(points, displayMilestones)
   const scoreComplete = result?.beta?.scoreComplete ?? true
   const unknownBadgeCount = numeric(result?.beta?.unknownBadgeCount)
   const unknownBadges = result?.beta?.unknownBadges ?? []
@@ -573,18 +630,21 @@ export default function RedesignCalculator({
   const recentBadges = badges.filter((badge) => badge.dateEarned).slice(0, 4)
 
   const nextMilestone =
-    milestones.find((tier) => points < tier.points) ??
-    milestones[milestones.length - 1]
+    displayMilestones.find((tier) => points < tier.points) ??
+    displayMilestones[displayMilestones.length - 1] ??
+    { points, maxPoints: null, league: "Tier rules unavailable", slots: 0, spotsLeft: null }
   const pointsToNextTier = Math.max(0, nextMilestone.points - points)
-  const maxTierPoints = milestones[milestones.length - 1]?.points ?? 0
+  const maxTierPoints = displayMilestones[displayMilestones.length - 1]?.points ?? 0
   const hasReachedMaxTier = maxTierPoints > 0 && points >= maxTierPoints
   const goalStartPoints = hasReachedMaxTier
     ? maxTierPoints
     : qualifiedMilestone?.points ?? 0
   const goalRange = Math.max(1, nextMilestone.points - goalStartPoints)
-  const goalProgress = hasReachedMaxTier
-    ? 100
-    : Math.min(100, Math.max(0, ((points - goalStartPoints) / goalRange) * 100))
+  const goalProgress = displayMilestones.length === 0
+    ? 0
+    : hasReachedMaxTier
+      ? 100
+      : Math.min(100, Math.max(0, ((points - goalStartPoints) / goalRange) * 100))
 
   async function analyzeProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -608,7 +668,7 @@ export default function RedesignCalculator({
       const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: normalized, season: "2026" }),
+        body: JSON.stringify({ url: normalized, ...(selectedSeason ? { season: selectedSeason } : {}) }),
         signal: controller.signal,
       })
 
@@ -625,6 +685,7 @@ export default function RedesignCalculator({
         )
       }
 
+      if (!resultMatchesSeason(payload, selectedSeason)) throw new Error("The API returned a different Arcade season.")
       setProfileUrl(normalized)
       setCommittedProfileUrl(normalized)
       setResult(payload)
@@ -802,7 +863,7 @@ export default function RedesignCalculator({
 
       <section id="top" className="arcade-hero" data-home-order="hero">
         <div className="hero-heading">
-          <p className="pixel-kicker"><Sparkles /> Google Cloud Skills Boost Arcade 2026</p>
+          <p className="pixel-kicker"><Sparkles /> Google Cloud Skills Boost Arcade {result?.season?.id || selectedSeason || ""}</p>
           <span className="halloween-edition">
             <span aria-hidden="true">🎃</span>
             {activeHistoryLanguage.catalog.messages.halloweenEdition}
@@ -818,6 +879,9 @@ export default function RedesignCalculator({
         </div>
 
         <ProfileAnalyzer
+          blocked={seasonCatalog?.options.length === 0}
+          seasonControl={seasonCatalog && (seasonCatalog.options.length !== 1 || seasonCatalog.options[0].status === "ended")
+            ? <SeasonPicker catalog={seasonCatalog} value={selectedSeason} onChange={chooseSeason} /> : null}
           catalog={activeHistoryLanguage.catalog}
           value={viewMode === "guest" ? guestProfileUrl : profileUrl}
           onChange={value => viewMode === "guest" ? setGuestProfileUrl(value) : setProfileUrl(value)}
@@ -1124,8 +1188,8 @@ export default function RedesignCalculator({
             </div>
 
             <DashboardTiers
-              milestones={milestones}
-              milestonesLive={milestonesLive}
+              milestones={displayMilestones}
+              milestonesLive={displayMilestonesLive}
               slotHistory={slotHistory}
               catalog={activeHistoryLanguage.catalog}
               locale={activeHistoryLanguage.locale}
@@ -1141,8 +1205,8 @@ export default function RedesignCalculator({
       ) : (
         <GuestDashboard
           viewMode={viewMode}
-          milestones={milestones}
-          milestonesLive={milestonesLive}
+          milestones={displayMilestones}
+          milestonesLive={displayMilestonesLive}
           slotHistory={slotHistory}
           catalog={activeHistoryLanguage.catalog}
           locale={activeHistoryLanguage.locale}
