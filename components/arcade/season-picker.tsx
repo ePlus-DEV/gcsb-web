@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { getWebsiteLocale, type WebsiteLocale } from "@/lib/website-i18n"
 import { seasonCopy } from "./season-copy"
-import { Calendar, CalendarCheck } from "lucide-react"
+import { Calendar } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { SeasonCatalog } from "./season-selection"
 
@@ -40,7 +40,7 @@ export function SeasonPicker({ catalog, value, onChange }: Props) {
       </SelectContent>
     </Select>}
     {(ended || showOpen) && <div role="status" className="arcade-season-notice">
-      <CalendarCheck size={18} aria-hidden="true" />
+      <Calendar size={18} aria-hidden="true" />
       <div>
         <strong>{(ended ? copy.title : copy.open).replace("{name}", name)}</strong>
         {ended && <span>{copy.hint}</span>}
