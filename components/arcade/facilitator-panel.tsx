@@ -19,6 +19,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   ReactNode,
 } from "react"
+import { createPortal } from "react-dom"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   evaluateFacilitatorSyllabus,
@@ -158,6 +159,14 @@ function titleMatchesAliases(title: string, aliases: readonly string[]): boolean
 
 export default function FacilitatorPanel() {
   const [open, setOpen] = useState(false)
+  const [mobileHost, setMobileHost] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 768px)")
+    const sync = () => setMobileHost(query.matches ? document.getElementById("calculator") : null)
+    sync()
+    query.addEventListener("change", sync)
+    return () => query.removeEventListener("change", sync)
+  }, [])
   const [dashboard, setDashboard] = useState<StoredDashboard | null>(null)
   const [isParticipating, setIsParticipating] = useState(false)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("missing")
@@ -379,8 +388,7 @@ export default function FacilitatorPanel() {
     .filter(Boolean)
     .join(" ")
 
-  return (
-    <>
+  const launcher = (
       <button
         ref={launcherRef}
         className={launcherClassName}
@@ -408,7 +416,11 @@ export default function FacilitatorPanel() {
         </span>
         <ChevronRight />
       </button>
+  )
 
+  return (
+    <>
+      {mobileHost ? createPortal(launcher, mobileHost) : launcher}
       {open ? (
         <div
           className="facilitator-overlay"

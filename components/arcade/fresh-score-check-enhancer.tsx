@@ -1,5 +1,6 @@
 "use client"
 
+import { seasonCopy } from "./season-copy"
 import { createPortal } from "react-dom"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { getWebsiteLocale, loadWebsiteCatalog } from "@/lib/website-i18n"
@@ -273,7 +274,9 @@ export default function FreshScoreCheckEnhancer() {
 
     if (cooldownSeconds > 0) {
       button.dataset.freshScoreCooldown = "true"
-      button.dataset.freshScoreLabel = `Try again in ${cooldownSeconds}s`
+      const root = document.documentElement
+      const locale = getWebsiteLocale(root.dataset.locale || root.lang)
+      button.dataset.freshScoreLabel = seasonCopy[locale].retry.replace("{n}", String(cooldownSeconds))
       button.setAttribute("aria-disabled", "true")
 
       if (rateLimited) {
