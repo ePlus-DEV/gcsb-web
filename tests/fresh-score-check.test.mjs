@@ -57,7 +57,7 @@ test("fresh-check cooldown matches the API and blocks rapid repeat submits", () 
   assert.match(enhancer, /window\.sessionStorage\.setItem\(COOLDOWN_STORAGE_KEY/)
   assert.match(enhancer, /response\.status === 429/)
   assert.match(enhancer, /response\.headers\.get\("retry-after"\)/)
-  assert.match(enhancer, /freshScoreLabel = `Try again in \$\{cooldownSeconds\}s`/)
+  assert.ok(enhancer.includes('freshScoreLabel = seasonCopy[locale].retry.replace("{n}", String(cooldownSeconds))'))
   assert.match(enhancer, /pointer-events: none/)
   assert.match(enhancer, /event\.stopImmediatePropagation\(\)/)
   assert.match(enhancer, /document\.addEventListener\("submit", onSubmit, true\)/)
@@ -125,4 +125,16 @@ test("the fresh check enhancer is mounted on default and localized calculator pa
   assert.match(page, /<FreshScoreCheckEnhancer \/>/)
   assert.match(localizedPage, /FreshScoreCheckEnhancer/)
   assert.match(localizedPage, /<FreshScoreCheckEnhancer \/>/)
+})
+
+test("each season translation retains the duration and season placeholders", async () => {
+  const { evaluateTypeScript, readRepoFile } = await import("./helpers/typescript-source.mjs")
+  const { seasonCopy } = evaluateTypeScript(readRepoFile("components/arcade/season-copy.ts"))
+  for (const locale of LOCALES) {
+    assert.ok(seasonCopy[locale].retry.includes("{n}"))
+    assert.ok(seasonCopy[locale].title.includes("{name}"))
+    assert.ok(seasonCopy[locale].open.includes("{name}"))
+  }
+  assert.equal(seasonCopy.vi.retry.replace("{n}", "45"), "Thử lại sau 45 giây")
+  assert.equal(seasonCopy.en.retry.replace("{n}", "45"), "Try again in 45s")
 })
