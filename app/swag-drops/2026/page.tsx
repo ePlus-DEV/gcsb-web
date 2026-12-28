@@ -29,7 +29,7 @@ import { WEBSITE_SITE_URL } from "@/lib/website-i18n"
 const season = CURRENT_SWAG_SEASON
 const title = "Google Skills Arcade 2026 Swag Drops & Rewards"
 const description =
-  "Google Skills Arcade 2026 rewards by tier, showing revealed swag, officially promised rewards, projected package size, live prize slots, and community winner photos."
+  ARCADE_SWAG_TIERS.map((tier) => `Arcade ${SWAG_TIER_META[tier].label} (${getSwagDropsForTier(tier, season).length})`).join(" · ")
 const canonical = new URL(`/swag-drops/${season}/`, WEBSITE_SITE_URL).toString()
 
 const PREVIOUS_SEASON_COUNTS: Record<ArcadeSwagTier, number> = {
@@ -123,12 +123,9 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
     title,
     note: "Officially promised · name not revealed",
   }))
-  const knownCount = drops.length + promised.length
-  const projectedMystery = Math.max(meta.historicalEstimateItems - knownCount, 0)
-  const progress = Math.min(
-    100,
-    Math.round((knownCount / meta.historicalEstimateItems) * 100),
-  )
+  // Google closed the 2026 lineup on December 21 (discuss.google.dev/t/425114).
+  const totalRewards = drops.length + promised.length
+  const progress = totalRewards ? Math.round((drops.length / totalRewards) * 100) : 0
   const tone = TIER_TONE[tier]
 
   return (
@@ -156,7 +153,7 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
               Current reward lineup
             </span>
             <span className="text-[10px] font-semibold text-slate-400">
-              {`${knownCount} known now · ≈${projectedMystery} still unrevealed`}
+              {`${drops.length} revealed · ${promised.length} pending`}
             </span>
           </div>
 
@@ -243,26 +240,20 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
 
           <div className="min-w-0 lg:border-l lg:border-slate-200 lg:pl-4 dark:lg:border-white/10">
             <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
-              Projected package
+              Swag Drops
             </span>
             <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
-              {`≈${meta.historicalEstimateItems} items`}
+              {totalRewards}
             </strong>
-            <span className="block text-[10px] text-slate-500">
-              {`2025 baseline: ${PREVIOUS_SEASON_COUNTS[tier]}`}
-            </span>
           </div>
 
           <div className="min-w-0 lg:border-l lg:border-slate-200 lg:pl-4 dark:lg:border-white/10">
             <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
-              Known now
+              Revealed
             </span>
             <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
-              {knownCount}
+              {drops.length}
             </strong>
-            <span className="block text-[10px] text-slate-500">
-              {`${drops.length} revealed · ${promised.length} pending`}
-            </span>
           </div>
 
           <div className="min-w-0 lg:border-l lg:border-slate-200 lg:pl-4 dark:lg:border-white/10">
@@ -272,11 +263,11 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
                   Swag still unrevealed
                 </span>
                 <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
-                  ≈{projectedMystery}
+                  {promised.length}
                 </strong>
               </div>
               <span className="text-[10px] text-slate-500">
-                {knownCount}/{meta.historicalEstimateItems}
+                {drops.length}/{totalRewards}
               </span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/5">
@@ -326,7 +317,7 @@ export default function SwagDrops2026Page() {
     <InternalPageShell
       eyebrow="Arcade 2026 rewards"
       title="Google Skills Arcade 2026 swag drops"
-      description="See each tier's current reward lineup at a glance: revealed swag, officially promised rewards, live prize-slot availability, estimated remaining items, and historical context."
+      description={description}
       updated={latest?.revealedOn ?? "2026"}
     >
       <script
@@ -400,12 +391,6 @@ export default function SwagDrops2026Page() {
               <span className="rounded-full bg-emerald-50 px-2.5 py-1.5 text-emerald-700 dark:bg-emerald-300/[0.05] dark:text-emerald-300">
                 Revealed
               </span>
-              <span className="rounded-full bg-amber-50 px-2.5 py-1.5 text-amber-700 dark:bg-amber-300/[0.05] dark:text-amber-300">
-                Official pending
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1.5 text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                ≈ Historical estimate
-              </span>
             </div>
           </div>
 
@@ -419,10 +404,7 @@ export default function SwagDrops2026Page() {
         <details className="group rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.025]">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 text-sm font-semibold text-slate-800 marker:hidden dark:text-slate-100">
             <span>
-              Why are package totals marked with ≈?
-              <span className="ml-2 font-normal text-slate-500">
-                View the 2025 baseline used for the projection
-              </span>
+              Historical reference only
             </span>
             <span className="text-xs text-slate-400 transition group-open:rotate-90">→</span>
           </summary>
@@ -446,9 +428,6 @@ export default function SwagDrops2026Page() {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <span>
-                2026 estimates use this completed season plus Google&apos;s published Snowball relationships.
-              </span>
               <a
                 href={SWAG_2025_FINAL_REFERENCE_URL}
                 target="_blank"
@@ -516,9 +495,6 @@ export default function SwagDrops2026Page() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
-          <span>
-            Named 2026 rewards come only from official Google Developer forum announcements. Live prize-slot counts use the same continuously updated data source as the calculator. Totals marked ≈ are projections, not confirmed counts.
-          </span>
           <div className="flex flex-wrap gap-3 font-semibold">
             <a
               href="https://discuss.google.dev/t/google-skills-arcade-2026-tiers/371066"
