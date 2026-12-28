@@ -1,0 +1,260 @@
+/*
+ * Compact embed layout.
+ *
+ * Article embeds (for example Hashnode) give the widget a fixed iframe
+ * height, so the season notice must not spend two lines on one short status
+ * and the initial/result states must fit without an inner scrollbar. These
+ * rules are widget-only: the dashboard season notice keeps its roomier
+ * layout, and the locked Arcade Points logo/header are untouched.
+ */
+
+.arcade-season-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.arcade-season-controls > button {
+  min-height: 34px;
+}
+
+.arcade-season-notice {
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  line-height: 1.3;
+}
+
+.arcade-season-notice > svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 0;
+}
+
+.arcade-season-notice > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 1px;
+  min-width: 0;
+}
+
+.arcade-season-notice strong {
+  display: inline;
+  font-size: 0.78rem;
+}
+
+.arcade-season-notice span {
+  display: inline;
+  margin-top: 0;
+  font-size: 0.72rem;
+}
+
+.arcade-season-notice span::before {
+  content: "· ";
+  opacity: 0.7;
+}
+
+/* Fixed-height embeds: tighten the space below the header. */
+@media (max-height: 560px) {
+  .arcade-widget-copy p {
+    margin: 3px 0 9px;
+  }
+
+  .arcade-widget-form {
+    gap: 6px;
+  }
+
+  .arcade-widget-input input,
+  .arcade-widget-form > button {
+    height: 40px;
+  }
+
+  .arcade-widget-facilitator-option {
+    min-height: 32px !important;
+    padding: 5px 10px !important;
+  }
+
+  .arcade-widget-promo {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .arcade-widget-extension {
+    padding: 8px 10px;
+  }
+
+  .arcade-widget-extension-copy span {
+    display: none;
+  }
+
+  .arcade-widget-dashboard-cta {
+    height: 34px;
+  }
+
+  .arcade-widget-result {
+    gap: 10px;
+  }
+
+  .arcade-widget-breakdown article {
+    padding: 9px 11px;
+  }
+
+  .arcade-widget-result-actions button,
+  .arcade-widget-result-actions a {
+    height: 38px;
+  }
+}
+
+/*
+ * Short article embeds (~400px tall): drop purely decorative/duplicated
+ * rows. The marquee is decoration, the intro sentence repeats the heading,
+ * and the dashboard CTA duplicates "Open full dashboard" in the header.
+ */
+@media (max-height: 520px) {
+  .arcade-widget-marquee,
+  .arcade-widget-copy p,
+  .arcade-widget-dashboard-cta {
+    display: none;
+  }
+
+  .arcade-widget-copy h2 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .arcade-widget-input input,
+  .arcade-widget-form > button {
+    height: 38px;
+  }
+
+  .arcade-widget-promo {
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .arcade-widget-extension {
+    padding: 7px 9px;
+  }
+
+  .arcade-widget-extension-actions a {
+    height: 30px;
+  }
+
+  .arcade-widget-result {
+    gap: 9px;
+  }
+
+  .arcade-widget-breakdown article {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 560px) {
+  .arcade-season-controls {
+    margin-bottom: 8px;
+  }
+
+  .arcade-season-controls > button {
+    height: 34px;
+  }
+
+  .arcade-season-notice {
+    flex-basis: 100%;
+    padding: 6px 9px;
+  }
+
+  /*
+   * With a season selector present, the selector already names the season;
+   * keep the notice for assistive tech but do not spend a second row on it
+   * in a short mobile embed.
+   */
+  .arcade-season-controls:has(> button) .arcade-season-notice {
+    position: absolute;
+    flex: none;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .arcade-season-notice strong {
+    font-size: 0.74rem;
+  }
+
+  .arcade-season-notice span {
+    font-size: 0.68rem;
+  }
+
+  .arcade-widget-copy h2 {
+    font-size: 0.95rem;
+  }
+
+  .arcade-widget-facilitator-option {
+    min-height: 30px !important;
+  }
+
+  .arcade-widget-extension {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .arcade-widget-extension-icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  .arcade-widget-result {
+    gap: 9px;
+  }
+
+  .arcade-widget-result-copy > strong {
+    font-size: 1.85rem;
+  }
+
+  .arcade-widget-breakdown article {
+    gap: 2px;
+    padding: 7px 6px;
+  }
+}
+
+/*
+ * Hashnode article embeds are about 400px tall. On mobile the extension
+ * title row is the difference between fitting and scrolling, so keep only
+ * the store buttons there; desktop keeps the title on the same row.
+ */
+@media (max-width: 640px) and (max-height: 430px) {
+  .arcade-season-controls {
+    margin-bottom: 4px;
+  }
+
+  .arcade-widget-extension {
+    padding: 6px;
+  }
+
+  .arcade-widget-extension-copy {
+    display: none;
+  }
+
+  .arcade-widget-result {
+    gap: 8px;
+  }
+
+  .arcade-widget-breakdown article {
+    padding: 6px 5px;
+  }
+
+  .arcade-widget-result-actions button,
+  .arcade-widget-result-actions a {
+    height: 36px;
+  }
+}

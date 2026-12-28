@@ -12,8 +12,13 @@ The widget is designed to work with an iframe-only embed. To let the widget rece
   title="Arcade Points Widget"
   loading="lazy"
   referrerpolicy="no-referrer-when-downgrade"
+  style="width: 100%; height: 400px; border: 0"
 ></iframe>
 ```
+
+The compact embed layout fits both the score form and the result state in a
+400px-tall iframe on desktop and mobile without an inner scrollbar. Taller
+iframes keep the roomier layout.
 
 For normal HTTPS pages embedding the HTTPS widget, this allows the parent page URL to be exposed to the iframe as the referrer. The widget removes the query string and hash before forwarding the source URL to outbound links.
 
