@@ -368,10 +368,7 @@ export default function SwagDrops2026Page() {
               <span className="rounded-full bg-emerald-50 px-2.5 py-1.5 text-emerald-700 dark:bg-emerald-300/[0.05] dark:text-emerald-300">
                 Revealed
               </span>
-              <span className="rounded-full bg-amber-50 px-2.5 py-1.5 text-amber-700 dark:bg-amber-300/[0.05] dark:text-amber-300">
-                Official pending
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1.5 text-slate-500 dark:bg-white/5 dark:text-slate-400">
+              <span className="rounded-full bg-[var(--ds-surface-subtle)] px-2.5 py-1.5 text-[var(--ds-text-muted)]">
                 {english.messages.swagHistoricalReference}
               </span>
             </div>

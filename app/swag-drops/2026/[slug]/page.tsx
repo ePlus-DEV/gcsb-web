@@ -143,7 +143,7 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
                 {english.messages.swagRevealedRewards}: <span data-reward-count>{drops.length}/{totalRewards}</span>
               </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--ds-text-muted)]">
                 {meta.rewardRule}
               </p>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
@@ -186,7 +186,7 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 id="current-lineup-heading" className="text-2xl font-bold text-slate-950 dark:text-white">
                 {`What we know about the ${season} package`}
               </h2>
-              <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm leading-6 text-[var(--ds-text-muted)]">
                 {english.messages.swagLineupComplete}
               </p>
             </div>
@@ -248,7 +248,7 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 className="mt-1 text-xl font-bold text-slate-950 dark:text-white">
                 {`2025 ${meta.label} package`}
               </h2>
-              <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--ds-text-muted)]">
                 {english.messages.swagHistoricalNote}
               </p>
             </div>
