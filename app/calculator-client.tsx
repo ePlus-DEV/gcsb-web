@@ -1,5 +1,8 @@
 "use client"
 
+import english from "@/public/i18n/locales/en.json"
+import { loadCurrent2026SlotPayload } from "@/components/arcade/tier-feed"
+
 import {
   BadgeCheck,
   BookOpen,
@@ -17,7 +20,6 @@ import type { ChangeEvent, FormEvent } from "react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   API_URL,
-  ARCADE_MILESTONES_URL,
   EMPTY_SNAPSHOT,
   LEGACY_STORAGE_KEY,
   OFFICIAL_MILESTONES,
@@ -177,14 +179,8 @@ export default function ArcadeCalculatorClient() {
 
     async function loadMilestones() {
       try {
-        const request = await fetch(ARCADE_MILESTONES_URL, {
-          cache: "no-store",
-          signal: controller.signal,
-        })
-        if (!request.ok) return
-
-        const payload: unknown = await request.json()
-        if (!Array.isArray(payload)) return
+        const payload = await loadCurrent2026SlotPayload(controller.signal)
+        if (!payload) return
 
         const liveMilestones = OFFICIAL_MILESTONES.map((fallback) => {
           const candidate = payload.find(
@@ -196,6 +192,7 @@ export default function ArcadeCalculatorClient() {
 
           if (!candidate) return fallback
 
+          if (candidate.spotsLeft == null || candidate.spotsLeft === "" || candidate.slots == null || candidate.slots === "") return fallback
           const slots = numeric(candidate.slots)
           const spotsLeft = numeric(candidate.spotsLeft)
           if (slots <= 0 || spotsLeft < 0 || spotsLeft > slots) return fallback
@@ -211,7 +208,7 @@ export default function ArcadeCalculatorClient() {
 
         if (active) {
           setMilestones(liveMilestones)
-          setMilestonesLive(true)
+          setMilestonesLive(liveMilestones.every(milestone => milestone.spotsLeft !== null))
         }
       } catch {
         // Keep verified total slots if live availability data is temporarily unavailable.
@@ -488,7 +485,7 @@ export default function ArcadeCalculatorClient() {
             <p>The point ranges and total slots are fixed for the 2026 season. Remaining slots are updated automatically from the latest available data.</p>
           </div>
           <p className={milestonesLive ? "tier-data-source is-live" : "tier-data-source"}>
-            {milestonesLive ? "Live availability" : "Live availability unavailable"}
+            {milestonesLive ? english.messages.liveSlots : english.messages.totalSlotsOnly}
           </p>
         </div>
         <div className="tier-grid">

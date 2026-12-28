@@ -1,3 +1,4 @@
+import english from "@/public/i18n/locales/en.json"
 import type { Metadata } from "next"
 import Link from "next/link"
 import {
@@ -29,7 +30,8 @@ import { WEBSITE_SITE_URL } from "@/lib/website-i18n"
 const season = CURRENT_SWAG_SEASON
 const title = "Google Skills Arcade 2026 Swag Drops & Rewards"
 const description =
-  ARCADE_SWAG_TIERS.map((tier) => `Arcade ${SWAG_TIER_META[tier].label} (${getSwagDropsForTier(tier, season).length})`).join(" · ")
+  ARCADE_SWAG_TIERS.map((tier) => `Arcade ${SWAG_TIER_META[tier].label} (${getSwagDropsForTier(tier, season).length})`).join(" · ") +
+  ". Google Skills Arcade 2026 rewards by tier, total prize-slot capacity, historical package comparisons, and community winner photos."
 const canonical = new URL(`/swag-drops/${season}/`, WEBSITE_SITE_URL).toString()
 
 const PREVIOUS_SEASON_COUNTS: Record<ArcadeSwagTier, number> = {
@@ -48,29 +50,25 @@ const TIER_START_POINTS: Record<ArcadeSwagTier, number> = {
 
 const TIER_TONE: Record<
   ArcadeSwagTier,
-  { rail: string; badge: string; progress: string }
+  { rail: string; badge: string }
 > = {
   trooper: {
     rail: "border-l-cyan-400",
     badge: "bg-cyan-50 text-cyan-700 dark:bg-cyan-300/[0.06] dark:text-cyan-200",
-    progress: "bg-cyan-400",
   },
   ranger: {
     rail: "border-l-emerald-400",
     badge:
       "bg-emerald-50 text-emerald-700 dark:bg-emerald-300/[0.06] dark:text-emerald-200",
-    progress: "bg-emerald-400",
   },
   champion: {
     rail: "border-l-violet-400",
     badge:
       "bg-violet-50 text-violet-700 dark:bg-violet-300/[0.06] dark:text-violet-200",
-    progress: "bg-violet-400",
   },
   legend: {
     rail: "border-l-amber-400",
     badge: "bg-amber-50 text-amber-700 dark:bg-amber-300/[0.06] dark:text-amber-200",
-    progress: "bg-amber-400",
   },
 }
 
@@ -123,9 +121,7 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
     title,
     note: "Officially promised · name not revealed",
   }))
-  // Google closed the 2026 lineup on December 21 (discuss.google.dev/t/425114).
   const totalRewards = drops.length + promised.length
-  const progress = totalRewards ? Math.round((drops.length / totalRewards) * 100) : 0
   const tone = TIER_TONE[tier]
 
   return (
@@ -153,11 +149,11 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
               Current reward lineup
             </span>
             <span className="text-[10px] font-semibold text-slate-400">
-              {`${drops.length} revealed · ${promised.length} pending`}
+              {english.messages.swagRevealedRewards}: <span data-reward-count>{drops.length}/{totalRewards}</span>
             </span>
           </div>
 
-          {drops.length + promised.length > 0 ? (
+          {totalRewards > 0 ? (
             <div className="flex flex-wrap gap-2">
               {drops.map((drop) => (
                 <Link
@@ -231,7 +227,7 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
       </div>
 
       <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-white/10 dark:bg-black/10 sm:px-5">
-        <div className="grid items-center gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.35fr)_minmax(115px,.7fr)_minmax(115px,.7fr)_minmax(150px,.9fr)_auto]">
+        <div className="grid items-center gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.35fr)_minmax(115px,.7fr)_minmax(150px,.9fr)_auto]">
           <LiveTierSlots
             points={TIER_START_POINTS[tier]}
             totalSlots={meta.slots}
@@ -240,16 +236,7 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
 
           <div className="min-w-0 lg:border-l lg:border-slate-200 lg:pl-4 dark:lg:border-white/10">
             <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
-              Swag Drops
-            </span>
-            <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
-              {totalRewards}
-            </strong>
-          </div>
-
-          <div className="min-w-0 lg:border-l lg:border-slate-200 lg:pl-4 dark:lg:border-white/10">
-            <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
-              Revealed
+              {english.messages.swagRevealedRewards}
             </span>
             <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
               {drops.length}
@@ -257,25 +244,15 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
           </div>
 
           <div className="min-w-0 lg:border-l lg:border-slate-200 lg:pl-4 dark:lg:border-white/10">
-            <div className="flex items-end justify-between gap-2">
-              <div>
-                <span className="block whitespace-nowrap text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
-                  Swag still unrevealed
-                </span>
-                <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
-                  {promised.length}
-                </strong>
-              </div>
-              <span className="text-[10px] text-slate-500">
-                {drops.length}/{totalRewards}
-              </span>
-            </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/5">
-              <div
-                className={`h-full rounded-full ${tone.progress}`}
-                style={{ width: `${progress}%` }}
-              />
-            </div>
+            <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
+              {english.messages.swagHistoricalReference}
+            </span>
+            <strong className="mt-0.5 block text-base text-slate-950 dark:text-white">
+              {PREVIOUS_SEASON_COUNTS[tier]}
+            </strong>
+            <span className="block text-[10px] text-slate-500">
+              {english.additional["2025 Season 2 final"]}
+            </span>
           </div>
 
           <Link
@@ -317,7 +294,7 @@ export default function SwagDrops2026Page() {
     <InternalPageShell
       eyebrow="Arcade 2026 rewards"
       title="Google Skills Arcade 2026 swag drops"
-      description={description}
+      description={english.messages.swagOverviewDescription}
       updated={latest?.revealedOn ?? "2026"}
     >
       <script
@@ -384,12 +361,15 @@ export default function SwagDrops2026Page() {
                 2026 rewards by tier
               </h2>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-                Reward names stay prominent, while live prize slots and package progress sit in a separate status bar underneath each tier.
+                {english.messages.swagCapacityNote}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-[9px] font-bold uppercase tracking-[.08em]">
               <span className="rounded-full bg-emerald-50 px-2.5 py-1.5 text-emerald-700 dark:bg-emerald-300/[0.05] dark:text-emerald-300">
                 Revealed
+              </span>
+              <span className="rounded-full bg-[var(--ds-surface-subtle)] px-2.5 py-1.5 text-[var(--ds-text-muted)]">
+                {english.messages.swagHistoricalReference}
               </span>
             </div>
           </div>
@@ -404,7 +384,7 @@ export default function SwagDrops2026Page() {
         <details className="group rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.025]">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 text-sm font-semibold text-slate-800 marker:hidden dark:text-slate-100">
             <span>
-              Historical reference only
+              {english.messages.swagHistoricalReference}
             </span>
             <span className="text-xs text-slate-400 transition group-open:rotate-90">→</span>
           </summary>
@@ -428,6 +408,9 @@ export default function SwagDrops2026Page() {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                {english.messages.swagHistoricalNote}
+              </span>
               <a
                 href={SWAG_2025_FINAL_REFERENCE_URL}
                 target="_blank"
@@ -495,6 +478,9 @@ export default function SwagDrops2026Page() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <span>
+            {english.messages.swagSourceNote}
+          </span>
           <div className="flex flex-wrap gap-3 font-semibold">
             <a
               href="https://discuss.google.dev/t/google-skills-arcade-2026-tiers/371066"

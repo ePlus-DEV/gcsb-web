@@ -1,5 +1,7 @@
 "use client"
 
+import { loadCurrent2026SlotPayload } from "@/components/arcade/tier-feed"
+
 import ArcadeBrandGamepad from "@/components/arcade/arcade-brand-gamepad"
 import Link from "next/link"
 import ProfileAnalyzer from "@/components/arcade/profile-analyzer"
@@ -53,7 +55,6 @@ import {
 import { FACILITATOR_PARTICIPATION_EVENT, readFacilitatorParticipation } from "@/components/arcade/facilitator-participation"
 import {
   API_URL,
-  ARCADE_MILESTONES_URL,
   DASHBOARD_STORAGE_KEY,
   OFFICIAL_MILESTONES,
   PROFILE_URL_PATTERN,
@@ -443,14 +444,8 @@ export default function RedesignCalculator({
 
     async function loadLiveMilestones() {
       try {
-        const response = await fetch(ARCADE_MILESTONES_URL, {
-          cache: "no-store",
-          signal: controller.signal,
-        })
-        if (!response.ok) return
-
-        const payload: unknown = await response.json()
-        if (!Array.isArray(payload)) return
+        const payload = await loadCurrent2026SlotPayload(controller.signal)
+        if (!payload) return
 
         const liveMilestones = OFFICIAL_MILESTONES.map((fallback) => {
           const candidate = payload.find(
@@ -882,7 +877,7 @@ export default function RedesignCalculator({
         <ProfileAnalyzer
           blocked={seasonCatalog?.options.length === 0}
           seasonControl={seasonCatalog && (seasonCatalog.options.length !== 1 || seasonCatalog.options[0].status === "ended")
-            ? <SeasonPicker catalog={seasonCatalog} value={selectedSeason} onChange={chooseSeason} /> : null}
+            ? <SeasonPicker catalog={seasonCatalog} value={selectedSeason} onChange={chooseSeason} waitingHint={scoreCatalog.messages.seasonWaitingHint} /> : null}
           catalog={activeHistoryLanguage.catalog}
           value={viewMode === "guest" ? guestProfileUrl : profileUrl}
           onChange={value => viewMode === "guest" ? setGuestProfileUrl(value) : setProfileUrl(value)}

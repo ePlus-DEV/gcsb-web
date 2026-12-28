@@ -38,8 +38,8 @@ export default function DashboardTiers({
               <span className="tier-list-icon" aria-hidden="true"><Trophy /></span>
               <div><strong>{tier.league.replace("Arcade ", "")}</strong><span>{tierRangeLabel(tier)}</span></div>
               <ArcadeMetric className="tier-slot-count">
-                <b>{tier.spotsLeft === null ? "—" : formatInteger(tier.spotsLeft)}</b>
-                <small>{(tier.spotsLeft === null ? catalog.dynamic.totalSlots : catalog.dynamic.leftOf).replace("{count}", formatInteger(tier.slots))}</small>
+                <b>{tier.spotsLeft === null ? (tier.slots > 0 ? formatInteger(tier.slots) : "—") : formatInteger(tier.spotsLeft)}</b>
+                <small>{tier.spotsLeft === null ? (tier.slots > 0 ? viewMessages.swagTotalSlots : viewMessages.unavailable) : catalog.dynamic.leftOf.replace("{count}", formatInteger(tier.slots))}</small>
                 <SlotChangeBadge feed={slotHistory.feed} points={tier.points} currentSpotsLeft={tier.spotsLeft} catalog={catalog} locale={locale} />
               </ArcadeMetric>
             </ArcadeSurface>

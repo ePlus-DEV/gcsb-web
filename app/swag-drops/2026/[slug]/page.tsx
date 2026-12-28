@@ -1,3 +1,4 @@
+import english from "@/public/i18n/locales/en.json"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -54,10 +55,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const canonical = new URL(swagTierPath(season, slug), WEBSITE_SITE_URL).toString()
     return {
       title: meta.title,
-      description: meta.rewardRule,
+      description: meta.description,
       alternates: { canonical },
-      openGraph: { title: meta.title, description: meta.rewardRule, url: canonical, type: "website" },
-      twitter: { card: "summary_large_image", title: meta.title, description: meta.rewardRule },
+      openGraph: { title: meta.title, description: meta.description, url: canonical, type: "website" },
+      twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
     }
   }
 
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!drop) return {}
 
   const title = `Google Skills Arcade ${drop.shortName} ${season}`
-  const description = `${drop.summary} See eligible ${season} tiers, reveal date, features, live prize-slot availability, and the official Google announcement.`
+  const description = `${drop.summary} See eligible ${season} tiers, reveal date, features, total prize-slot capacity, and the official Google announcement.`
   const canonical = new URL(swagProductPath(season, drop.id), WEBSITE_SITE_URL).toString()
   return {
     title,
@@ -127,7 +128,7 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
     <InternalPageShell
       eyebrow={`Arcade ${meta.label} · ${season}`}
       title={`Arcade ${meta.label} ${season} rewards`}
-      description={meta.rewardRule}
+      description={english.messages.swagTierDescription}
       updated={drops[0]?.revealedOn ?? "2026"}
     >
       <BreadcrumbJsonLd label={`Arcade ${meta.label}`} path={path} />
@@ -137,11 +138,14 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
           <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
               <span className="inline-flex rounded-full bg-cyan-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-cyan-800 dark:bg-cyan-300/10 dark:text-cyan-200">
-                Current reward lineup
+                {english.messages.swagLineupComplete}
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-                {drops.length}/{totalRewards}
+                {english.messages.swagRevealedRewards}: <span data-reward-count>{drops.length}/{totalRewards}</span>
               </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--ds-text-muted)]">
+                {meta.rewardRule}
+              </p>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
                 <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
                   {meta.pointsLabel}
@@ -158,24 +162,18 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
                 totalSlots={meta.slots}
               />
 
-              <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-2xl border border-emerald-200 bg-white/80 p-4 dark:border-emerald-300/15 dark:bg-white/[0.04]">
                   <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-emerald-700 dark:text-emerald-300">
-                    Revealed
+                    {english.messages.swagRevealedRewards}
                   </span>
                   <strong className="mt-1 block text-2xl text-slate-950 dark:text-white">{drops.length}</strong>
                 </div>
-                <div className="rounded-2xl border border-amber-200 bg-white/80 p-4 dark:border-amber-300/15 dark:bg-white/[0.04]">
-                  <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-amber-700 dark:text-amber-300">
-                    Official pending
-                  </span>
-                  <strong className="mt-1 block text-2xl text-slate-950 dark:text-white">{pending.length}</strong>
-                </div>
                 <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
                   <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500">
-                    Swag Drops
+                    {english.messages.swagHistoricalReference}
                   </span>
-                  <strong className="mt-1 block text-2xl text-slate-950 dark:text-white">{totalRewards}</strong>
+                  <strong className="mt-1 block text-2xl text-slate-950 dark:text-white">{meta.historicalReferenceItems.length}</strong>
                 </div>
               </div>
             </div>
@@ -188,6 +186,9 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 id="current-lineup-heading" className="text-2xl font-bold text-slate-950 dark:text-white">
                 {`What we know about the ${season} package`}
               </h2>
+              <p className="mt-1 text-sm leading-6 text-[var(--ds-text-muted)]">
+                {english.messages.swagLineupComplete}
+              </p>
             </div>
             <Link
               href={swagSeasonPath(season)}
@@ -247,6 +248,9 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 className="mt-1 text-xl font-bold text-slate-950 dark:text-white">
                 {`2025 ${meta.label} package`}
               </h2>
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--ds-text-muted)]">
+                {english.messages.swagHistoricalNote}
+              </p>
             </div>
             <a
               href={SWAG_2025_FINAL_REFERENCE_URL}
@@ -275,14 +279,14 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <Trophy className="h-5 w-5 text-violet-700 dark:text-violet-300" aria-hidden="true" />
               <h2 className="text-lg font-bold text-slate-950 dark:text-white">2026 package rule</h2>
             </div>
-            <strong className="mt-3 block text-base text-slate-950 dark:text-white">{meta.packageRule}</strong>
+            <strong className="mt-3 block text-base text-slate-950 dark:text-white">{meta.rewardRule}</strong>
             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{meta.knownMinimumNote}</p>
           </article>
           <article className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-white/[0.035]">
             <h2 className="text-lg font-bold text-slate-950 dark:text-white">Waterfall allocation</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{meta.allocationNote}</p>
             <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
-              Prize slots are recipient capacity, not a published physical inventory count for each swag item. Live remaining slots are loaded from the latest available milestone data.
+              {english.messages.swagCapacityNote}
             </p>
           </article>
         </section>
@@ -378,7 +382,7 @@ function ProductPage({ slug }: { slug: string }) {
 
         <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
           <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/[0.025]">
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white">Eligible tiers & live availability</h2>
+            <h2 className="text-lg font-bold text-slate-950 dark:text-white">{english.messages.swagEligibleTiers}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {drop.tiers.map((tier) => (
                 <div
@@ -411,7 +415,7 @@ function ProductPage({ slug }: { slug: string }) {
             <span className="text-xs font-bold uppercase tracking-[.12em] text-amber-700 dark:text-amber-300">Combined prize-slot capacity</span>
             <strong className="mt-2 block text-3xl text-slate-950 dark:text-white">{combinedPrizeSlotCapacity.toLocaleString("en-US")}</strong>
             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              Maximum recipient capacity across the eligible tier pools. Live remaining counts are shown per tier because the pools fill independently. This is not a published stock count for the physical item.
+              {english.messages.swagCombinedNote}
             </p>
           </article>
         </section>

@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ARCADE_MILESTONES_URL, numeric } from "@/components/arcade/model"
+import { numeric } from "@/components/arcade/model"
+import { loadCurrent2026SlotPayload } from "./tier-feed"
+import english from "@/public/i18n/locales/en.json"
 
 type LiveTierSlotsProps = {
   points: number
@@ -89,14 +91,8 @@ export default function LiveTierSlots({
 
     async function loadSlots() {
       try {
-        const response = await fetch(ARCADE_MILESTONES_URL, {
-          cache: "no-store",
-          signal: controller.signal,
-        })
-        if (!response.ok) return
-
-        const payload: unknown = await response.json()
-        if (!Array.isArray(payload)) return
+        const payload = await loadCurrent2026SlotPayload(controller.signal)
+        if (!payload) return
 
         const candidate = payload.find(
           (item) =>
@@ -105,7 +101,7 @@ export default function LiveTierSlots({
             numeric((item as { points?: unknown }).points) === points,
         ) as Record<string, unknown> | undefined
 
-        if (!candidate) return
+        if (!candidate || candidate.spotsLeft == null || candidate.spotsLeft === "" || candidate.slots == null || candidate.slots === "") return
 
         const slots = numeric(candidate.slots)
         const spotsLeft = numeric(candidate.spotsLeft)
@@ -135,6 +131,7 @@ export default function LiveTierSlots({
     return Math.max(0, Math.min(100, (state.spotsLeft / state.slots) * 100))
   }, [state.slots, state.spotsLeft])
 
+  const copy = english.messages
   const format = (value: number) =>
     new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value)
 
@@ -145,29 +142,29 @@ export default function LiveTierSlots({
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-2 text-[10px]">
             <span className="font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">
-              Prize slots left
+              {state.live ? english.additional["Prize slots left"] : copy.swagTotalSlots}
             </span>
             <span className={state.live ? "font-semibold text-emerald-600 dark:text-emerald-300" : "font-medium text-slate-400"}>
-              {state.live ? "Live" : "Total only"}
+              {state.live ? copy.liveSlots : copy.totalSlotsOnly}
             </span>
           </div>
           <div className="mt-1 flex items-baseline gap-1.5">
             <strong className="text-base text-slate-950 dark:text-white">
-              {state.spotsLeft === null ? "—" : format(state.spotsLeft)}
+              {format(state.spotsLeft ?? state.slots)}
             </strong>
-            <span className="text-[10px] text-slate-500">/ {format(state.slots)}</span>
+            {state.spotsLeft !== null && <span className="text-[10px] text-slate-500">/ {format(state.slots)}</span>}
             {remainingPercent !== null ? (
               <span className="ml-auto text-[10px] text-slate-500">
                 {`${remainingPercent.toFixed(0)}% left`}
               </span>
             ) : null}
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/5">
+          {remainingPercent !== null && <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/5">
             <div
               className="h-full rounded-full bg-emerald-400 transition-[width] duration-500"
               style={{ width: `${remainingPercent ?? 0}%` }}
             />
-          </div>
+          </div>}
         </div>
       </>
     )
@@ -178,28 +175,28 @@ export default function LiveTierSlots({
       <div className="flex items-start justify-between gap-4">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-[.12em] text-emerald-700 dark:text-emerald-300">
-            Prize slots remaining
+            {state.live ? english.additional["Prize slots remaining"] : copy.swagTotalSlots}
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <strong className="text-3xl text-slate-950 dark:text-white">
-              {state.spotsLeft === null ? "—" : format(state.spotsLeft)}
+              {format(state.spotsLeft ?? state.slots)}
             </strong>
-            <span className="text-sm text-slate-500">/ {format(state.slots)}</span>
+            {state.spotsLeft !== null && <span className="text-sm text-slate-500">/ {format(state.slots)}</span>}
           </div>
         </div>
         <span className={state.live ? "rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] text-emerald-700 dark:bg-emerald-300/10 dark:text-emerald-200" : "rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] text-slate-500 dark:bg-white/5 dark:text-slate-400"}>
-          {state.live ? "Live availability" : "Loading live data"}
+          {state.live ? copy.liveSlots : copy.totalSlotsOnly}
         </span>
       </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white dark:bg-white/5">
+      {remainingPercent !== null && <div className="mt-3 h-2 overflow-hidden rounded-full bg-white dark:bg-white/5">
         <div
           className="h-full rounded-full bg-emerald-400 transition-[width] duration-500"
           style={{ width: `${remainingPercent ?? 0}%` }}
         />
-      </div>
+      </div>}
       <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
         {state.spotsLeft === null
-          ? `Verified capacity: ${format(totalSlots)} total slots. Live remaining count is temporarily unavailable.`
+          ? copy.swagSlotUnavailable
           : `${remainingPercent?.toFixed(1)}% of the current tier capacity remains.`}
       </p>
     </div>

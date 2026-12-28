@@ -24,7 +24,7 @@ test("structured data advertises current calculator capabilities", () => {
     "Facilitator milestone bonuses",
     "Google Skills public profile analysis",
     "Current monthly Arcade games, access codes, deadlines, and completion tracking",
-    "live remaining-slot comparison",
+    "reported prize-slot comparison",
     "Arcade Facilitator milestone and syllabus tracking",
   ]
 

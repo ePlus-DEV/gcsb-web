@@ -7,9 +7,9 @@ import { Calendar } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { SeasonCatalog } from "./season-selection"
 
-type Props = { catalog: SeasonCatalog; value: string; onChange: (id: string) => void }
+type Props = { catalog: SeasonCatalog; value: string; onChange: (id: string) => void; waitingHint?: string }
 
-export function SeasonPicker({ catalog, value, onChange }: Props) {
+export function SeasonPicker({ catalog, value, onChange, waitingHint }: Props) {
   const [locale, setLocale] = useState<WebsiteLocale>("en")
   useEffect(() => {
     const root = document.documentElement
@@ -25,6 +25,7 @@ export function SeasonPicker({ catalog, value, onChange }: Props) {
   if (!options.length) return <small role="status">{copy.empty}</small>
   const ended = current?.status === "ended"
   const showOpen = options.length > 1 && current?.status === "active" && current.id === defaultId
+  const waiting = ended && current?.id === defaultId && !options.some(s => s.status === "active")
   const name = current?.name.replace(/^Google Skills Arcade /, "Arcade ") ?? ""
   return <div className="arcade-season-controls" translate="no">
     {options.length > 1 && <Select value={value || "__auto"} onValueChange={id => onChange(id === "__auto" ? "" : id)}>
@@ -43,7 +44,7 @@ export function SeasonPicker({ catalog, value, onChange }: Props) {
       <Calendar size={18} aria-hidden="true" />
       <div>
         <strong>{(ended ? copy.title : copy.open).replace("{name}", name)}</strong>
-        {ended && <span>{copy.hint}</span>}
+        {ended && <span>{waiting && waitingHint ? waitingHint : copy.hint}</span>}
       </div>
     </div>}
   </div>
