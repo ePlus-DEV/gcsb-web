@@ -30,7 +30,8 @@ import { WEBSITE_SITE_URL } from "@/lib/website-i18n"
 const season = CURRENT_SWAG_SEASON
 const title = "Google Skills Arcade 2026 Swag Drops & Rewards"
 const description =
-  "Google Skills Arcade 2026 rewards by tier, official swag announcements, total prize-slot capacity, historical package comparisons, and community winner photos."
+  ARCADE_SWAG_TIERS.map((tier) => `Arcade ${SWAG_TIER_META[tier].label} (${getSwagDropsForTier(tier, season).length})`).join(" · ") +
+  ". Google Skills Arcade 2026 rewards by tier, total prize-slot capacity, historical package comparisons, and community winner photos."
 const canonical = new URL(`/swag-drops/${season}/`, WEBSITE_SITE_URL).toString()
 
 const PREVIOUS_SEASON_COUNTS: Record<ArcadeSwagTier, number> = {
@@ -120,6 +121,7 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
     title,
     note: "Officially promised · name not revealed",
   }))
+  const totalRewards = drops.length + promised.length
   const tone = TIER_TONE[tier]
 
   return (
@@ -147,11 +149,11 @@ function TierRewardRow({ tier }: { tier: ArcadeSwagTier }) {
               Current reward lineup
             </span>
             <span className="text-[10px] font-semibold text-slate-400">
-              {english.messages.swagRevealedRewards}: {drops.length}
+              {english.messages.swagRevealedRewards}: <span data-reward-count>{drops.length}/{totalRewards}</span>
             </span>
           </div>
 
-          {drops.length + promised.length > 0 ? (
+          {totalRewards > 0 ? (
             <div className="flex flex-wrap gap-2">
               {drops.map((drop) => (
                 <Link

@@ -121,6 +121,7 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
   const meta = SWAG_TIER_META[tier]
   const drops = getSwagDropsForTier(tier, season)
   const pending = meta.officialPendingRewards
+  const totalRewards = drops.length + pending.length
   const path = swagTierPath(season, tier)
 
   return (
@@ -140,7 +141,7 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
                 {english.messages.swagLineupComplete}
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-                {english.messages.swagRevealedRewards}: {drops.length}
+                {english.messages.swagRevealedRewards}: <span data-reward-count>{drops.length}/{totalRewards}</span>
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
                 {meta.rewardRule}
@@ -152,7 +153,6 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
                 <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
                   {`${meta.slots.toLocaleString("en-US")} total prize slots`}
                 </span>
-
               </div>
             </div>
 
@@ -236,7 +236,6 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
                 </div>
               </div>
             ))}
-
           </div>
         </section>
 

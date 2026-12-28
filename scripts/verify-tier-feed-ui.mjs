@@ -48,7 +48,7 @@ try {
         return route.abort()
       })
       const home = locale === "en" ? "" : "vi/"
-      for (const path of [home, "swag-drops/2026/", "swag-drops/2026/trooper/"]) {
+      for (const path of [home, "swag-drops/2026/", "swag-drops/2026/trooper/", "swag-drops/2026/legend/"]) {
         const before = statusRequests
         const statusRequested = page.waitForRequest(url => url.url().includes("arcade_tier_feed_status.json"))
         await page.goto(server.url + path)
@@ -63,9 +63,14 @@ try {
         if (path === home) {
           await page.getByText(messages.seasonWaitingHint, { exact: true }).waitFor({ state: "visible" })
           assert.ok(await page.locator(".tier-list").innerText().then(t => t.includes("6,000")))
-        } else if (path.endsWith("trooper/")) {
+        } else if (path.endsWith("trooper/") || path.endsWith("legend/")) {
           await page.getByText(messages.swagSlotUnavailable, { exact: true }).waitFor({ state: "visible" })
           await page.getByText(messages.swagLineupComplete, { exact: true }).first().waitFor({ state: "visible" })
+        }
+        if (path === "swag-drops/2026/") {
+          assert.deepEqual(await page.locator("[data-reward-count]").allTextContents(), ["4/4", "5/5", "6/6", "8/8"])
+        } else if (path.endsWith("trooper/") || path.endsWith("legend/")) {
+          assert.equal(await page.locator("[data-reward-count]").textContent(), path.endsWith("legend/") ? "8/8" : "4/4")
         }
         if (path !== home) {
           await page.getByText(messages.swagHistoricalReference, { exact: true }).first().waitFor({ state: "visible" })
@@ -73,7 +78,7 @@ try {
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${path}: horizontal overflow`)
         if (screenshots) {
-          const label = path === home ? "calculator" : path.endsWith("trooper/") ? "trooper" : "swag"
+          const label = path === home ? "calculator" : path.endsWith("trooper/") ? "trooper" : path.endsWith("legend/") ? "legend" : "swag"
           const section = path === home ? page.locator(".tier-list-panel").first() : page.getByText(messages.swagTotalSlots, { exact: true }).first()
           await section.scrollIntoViewIfNeeded()
           await page.screenshot({ path: `${screenshots}/${label}-${locale}-${theme}-${width}.png` })
