@@ -28,6 +28,7 @@ import {
   normalizeFacilitatorBadgeTitle,
   type FacilitatorTrack,
 } from "./facilitator-syllabus"
+import { getFacilitatorMilestoneBonus } from "./facilitator-points"
 import { DASHBOARD_STORAGE_KEY, formatNumber, numeric } from "./model"
 import { DASHBOARD_CHANGE_EVENT, readActiveDashboard, observeDashboardMode, type StoredDashboard } from "./dashboard-state"
 import { FACILITATOR_PARTICIPATION_EVENT, getFacilitatorParticipationStorageKey, readFacilitatorParticipation, writeFacilitatorParticipation } from "./facilitator-participation"
@@ -325,7 +326,10 @@ export default function FacilitatorPanel() {
   const nextMilestone =
     MILESTONES.find((item) => !milestoneComplete(counts, item.requirements)) ??
     MILESTONES.at(-1)!
-  const milestoneBonus = currentMilestone?.bonus ?? 0
+  const api = result?.facilitator ?? result?.beta?.facilitator
+  const milestoneBonus = api?.bonusIncludedInTotal || (result?.season?.id && result.season.id !== "2026")
+    ? 0
+    : getFacilitatorMilestoneBonus({ ...counts, api })
   const appliedMilestoneBonus = isParticipating ? milestoneBonus : 0
   const overallArcadePoints = numeric(result?.arcadePoints?.totalPoints)
   const estimatedTotal = overallArcadePoints + appliedMilestoneBonus

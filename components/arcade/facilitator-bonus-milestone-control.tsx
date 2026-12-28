@@ -211,7 +211,7 @@ export default function FacilitatorBonusMilestoneControl({
           skills: numeric(result.faciCounts?.faciSkill),
           api: result.facilitator ?? result.beta?.facilitator,
         },
-        participating,
+        participating && (!result.season?.id || result.season.id === "2026"),
         completed,
       )
 
