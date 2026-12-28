@@ -24,13 +24,14 @@ const milestoneStateSource = sliceBetween(
 )
 
 const calculations = evaluateTypeScript(
-  `${milestonesSource}
+  `${readRepoFile("components/arcade/facilitator-points.ts")}
+${milestonesSource}
 
 type Counts = { games: number; skills: number }
 
 ${calculationFunctions}
 
-export function evaluateFacilitatorState(counts: Counts, isParticipating: boolean) {
+export function evaluateFacilitatorState(counts: Counts, isParticipating: boolean, result?: any) {
 ${milestoneStateSource}
   return {
     completedMilestones,
@@ -124,4 +125,11 @@ test("Ultimate milestone is the final Facilitator state", () => {
   assert.equal(state.nextMilestone.id, "ultimate")
   assert.equal(state.milestoneBonus, 35)
   assert.equal(state.appliedMilestoneBonus, 35)
+})
+
+test("the panel respects zero and does not double-count server awards", () => {
+  for (const facilitator of [{ milestoneBonusPoints: 0 }, { bonusIncludedInTotal: true }]) {
+    const state = calculations.evaluateFacilitatorState({ games: 12, skills: 66 }, true, { facilitator })
+    assert.equal(state.appliedMilestoneBonus, 0)
+  }
 })

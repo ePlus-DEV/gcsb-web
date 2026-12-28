@@ -164,3 +164,10 @@ test("checked Bonus Milestone is ignored when Facilitator participation is off",
     { basePoints: 75, bonus: 0, totalPoints: 75 },
   )
 })
+
+test("API bonus wins even when zero and is only added once", () => {
+  const score = (api) => facilitator.getFacilitatorAdjustedPoints(50, { games: 12, skills: 66, api }, true, true)
+  assert.equal(score({ milestoneBonusPoints: 0, bonusMilestoneEnabled: false }).totalPoints, 50)
+  assert.equal(score({ estimatedBonusPoints: 5, bonusMilestoneCompleted: true, bonusMilestonePoints: 7 }).totalPoints, 62)
+  assert.equal(score({ milestoneBonusPoints: 15, bonusIncludedInTotal: true }).totalPoints, 50)
+})

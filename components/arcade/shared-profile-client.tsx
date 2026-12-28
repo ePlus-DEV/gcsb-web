@@ -258,6 +258,7 @@ function SharedProfileContent() {
     {
       games: numeric(state.data.faciCounts?.faciGame),
       skills: numeric(state.data.faciCounts?.faciSkill),
+      api: state.data.facilitator ?? state.data.beta?.facilitator,
     },
     facilitatorParticipating && (!state.data.season?.id || state.data.season.id === "2026"),
   )

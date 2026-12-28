@@ -43,6 +43,9 @@ export type ArcadeApiResponse = {
     bonusMilestonePoints?: number
   }
   facilitator?: {
+    milestoneBonusPoints?: number
+    estimatedBonusPoints?: number
+    bonusIncludedInTotal?: boolean
     bonusMilestoneEnabled?: boolean
     bonusMilestoneConfirmation?: string
     bonusMilestoneAvailablePoints?: number
@@ -58,6 +61,9 @@ export type ArcadeApiResponse = {
     eligibleBadgeCount?: number
     tier?: string
     facilitator?: {
+      milestoneBonusPoints?: number
+      estimatedBonusPoints?: number
+      bonusIncludedInTotal?: boolean
       bonusMilestoneEnabled?: boolean
       bonusMilestoneConfirmation?: string
       bonusMilestoneAvailablePoints?: number
