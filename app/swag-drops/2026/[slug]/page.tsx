@@ -54,10 +54,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const canonical = new URL(swagTierPath(season, slug), WEBSITE_SITE_URL).toString()
     return {
       title: meta.title,
-      description: meta.description,
+      description: meta.rewardRule,
       alternates: { canonical },
-      openGraph: { title: meta.title, description: meta.description, url: canonical, type: "website" },
-      twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
+      openGraph: { title: meta.title, description: meta.rewardRule, url: canonical, type: "website" },
+      twitter: { card: "summary_large_image", title: meta.title, description: meta.rewardRule },
     }
   }
 
@@ -120,15 +120,14 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
   const meta = SWAG_TIER_META[tier]
   const drops = getSwagDropsForTier(tier, season)
   const pending = meta.officialPendingRewards
-  const knownNow = drops.length + pending.length
-  const projectedRemaining = Math.max(meta.historicalEstimateItems - knownNow, 0)
+  const totalRewards = drops.length + pending.length
   const path = swagTierPath(season, tier)
 
   return (
     <InternalPageShell
       eyebrow={`Arcade ${meta.label} · ${season}`}
       title={`Arcade ${meta.label} ${season} rewards`}
-      description={`See the current ${season} ${meta.label} reward outlook, live prize-slot availability, revealed swag, officially promised items, projected package size, and the official 2025 package used as a historical reference.`}
+      description={meta.rewardRule}
       updated={drops[0]?.revealedOn ?? "2026"}
     >
       <BreadcrumbJsonLd label={`Arcade ${meta.label}`} path={path} />
@@ -138,23 +137,17 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
           <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
               <span className="inline-flex rounded-full bg-cyan-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-cyan-800 dark:bg-cyan-300/10 dark:text-cyan-200">
-                {`${season} package outlook`}
+                Current reward lineup
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-                {`${meta.historicalEstimateLabel} projected rewards`}
+                {drops.length}/{totalRewards}
               </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {meta.rewardRule}
-              </p>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
                 <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
                   {meta.pointsLabel}
                 </span>
                 <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
                   {`${meta.slots.toLocaleString("en-US")} total prize slots`}
-                </span>
-                <span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-violet-700 dark:border-violet-300/15 dark:bg-violet-300/[0.04] dark:text-violet-200">
-                  Historical projection, not final 2026 total
                 </span>
               </div>
             </div>
@@ -180,9 +173,9 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
                 </div>
                 <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
                   <span className="block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500">
-                    Swag unrevealed
+                    Swag Drops
                   </span>
-                  <strong className="mt-1 block text-2xl text-slate-950 dark:text-white">≈{projectedRemaining}</strong>
+                  <strong className="mt-1 block text-2xl text-slate-950 dark:text-white">{totalRewards}</strong>
                 </div>
               </div>
             </div>
@@ -195,9 +188,6 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 id="current-lineup-heading" className="text-2xl font-bold text-slate-950 dark:text-white">
                 {`What we know about the ${season} package`}
               </h2>
-              <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                Revealed rewards and officially promised items are separated from the historical projection.
-              </p>
             </div>
             <Link
               href={swagSeasonPath(season)}
@@ -245,21 +235,6 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
                 </div>
               </div>
             ))}
-
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-dashed border-slate-300 text-lg font-bold text-slate-400 dark:border-white/10">
-                ?
-              </span>
-              <span className="mt-3 block text-[9px] font-bold uppercase tracking-[.1em] text-slate-500">
-                Historical projection
-              </span>
-              <strong className="mt-1 block text-base text-slate-800 dark:text-slate-100">
-                {`≈${projectedRemaining} more item${projectedRemaining === 1 ? "" : "s"} still unrevealed`}
-              </strong>
-              <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                Google has not published these 2026 item names. The count only reflects the prior-season package-size baseline.
-              </p>
-            </div>
           </div>
         </section>
 
@@ -272,9 +247,6 @@ function TierPage({ tier }: { tier: ArcadeSwagTier }) {
               <h2 className="mt-1 text-xl font-bold text-slate-950 dark:text-white">
                 {`2025 ${meta.label} package`}
               </h2>
-              <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-                {`These were the official final 2025 Season 2 items for this tier. They explain the ${meta.historicalEstimateLabel} projection, but they are not confirmed as 2026 rewards.`}
-              </p>
             </div>
             <a
               href={SWAG_2025_FINAL_REFERENCE_URL}
