@@ -1,6 +1,7 @@
 export type FacilitatorCounts = {
   games: number
   skills: number
+  api?: BonusMilestoneMetadata
 }
 
 export const FACILITATOR_BONUS_MILESTONE_POINTS = 10
@@ -39,6 +40,9 @@ export const FACILITATOR_MILESTONES = [
 export type FacilitatorMilestone = (typeof FACILITATOR_MILESTONES)[number]
 
 type BonusMilestoneMetadata = {
+  milestoneBonusPoints?: number
+  estimatedBonusPoints?: number
+  bonusIncludedInTotal?: boolean
   bonusMilestoneEnabled?: unknown
   bonusMilestoneAvailablePoints?: unknown
   bonusMilestoneCompleted?: unknown
@@ -60,6 +64,8 @@ export function getHighestFacilitatorMilestone(
 }
 
 export function getFacilitatorMilestoneBonus(counts: FacilitatorCounts): number {
+  const value = counts.api?.milestoneBonusPoints ?? counts.api?.estimatedBonusPoints
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value
   return getHighestFacilitatorMilestone(counts)?.bonus ?? 0
 }
 
@@ -117,10 +123,10 @@ function readRuntimeBonusMilestoneMetadata(): BonusMilestoneMetadata | null {
   }
 }
 
-function readRuntimeBonusMilestonePoints(completed: boolean): number {
+function readRuntimeBonusMilestonePoints(completed: boolean, api?: BonusMilestoneMetadata): number {
   if (!completed) return 0
 
-  const metadata = readRuntimeBonusMilestoneMetadata()
+  const metadata = api ?? readRuntimeBonusMilestoneMetadata()
   if (!metadata) return FACILITATOR_BONUS_MILESTONE_POINTS
 
   if (metadata.bonusMilestoneEnabled === false) return 0
@@ -128,6 +134,7 @@ function readRuntimeBonusMilestonePoints(completed: boolean): number {
   const apiCompleted = metadata.bonusMilestoneCompleted
   const appliedPoints = Number(metadata.bonusMilestonePoints)
   if (
+    metadata.bonusMilestonePoints != null &&
     apiCompleted === completed &&
     Number.isFinite(appliedPoints) &&
     appliedPoints >= 0
@@ -151,10 +158,11 @@ export function getFacilitatorAdjustedPoints(
   participating: boolean,
   bonusMilestoneCompleted = readRuntimeBonusMilestoneCompletion(),
 ) {
-  const milestoneBonus = participating ? getFacilitatorMilestoneBonus(counts) : 0
+  const eligible = participating && counts.api?.bonusIncludedInTotal !== true
+  const milestoneBonus = eligible ? getFacilitatorMilestoneBonus(counts) : 0
   const bonusMilestone =
-    participating && bonusMilestoneCompleted
-      ? readRuntimeBonusMilestonePoints(bonusMilestoneCompleted)
+    eligible && bonusMilestoneCompleted
+      ? readRuntimeBonusMilestonePoints(bonusMilestoneCompleted, counts.api)
       : 0
   const bonus = milestoneBonus + bonusMilestone
 
