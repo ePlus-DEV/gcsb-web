@@ -354,6 +354,7 @@ export default function ArcadeEmbedWidget() {
         {
           games: numeric(result.faciCounts?.faciGame),
           skills: numeric(result.faciCounts?.faciSkill),
+          api: result.facilitator ?? result.beta?.facilitator,
         },
         participating && (!result.season?.id || result.season.id === "2026"),
         confirmedBonusMilestone && (!result.season?.id || result.season.id === "2026"),

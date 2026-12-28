@@ -558,6 +558,7 @@ export default function RedesignCalculator({
     {
       games: numeric(result?.faciCounts?.faciGame),
       skills: numeric(result?.faciCounts?.faciSkill),
+      api: result?.facilitator ?? result?.beta?.facilitator,
     },
     facilitatorParticipating && (!result?.season?.id || result.season.id === "2026"),
   )
@@ -963,7 +964,9 @@ export default function RedesignCalculator({
               </div>
               <ReleasedPointsPanel
                 embedded
-                badges={badges}
+                badges={result?.game || result?.trivia
+                  ? [...(result.game ?? []), ...(result.trivia ?? [])]
+                  : badges}
                 hasProfile={Boolean(result)}
                 profilePoints={profilePointSummary(result, facilitatorBonus)}
                 catalog={activeHistoryLanguage.catalog}
