@@ -94,7 +94,7 @@ export default function SeoContent({
           "Google Skills public profile analysis",
           "Earned badge review and completion tracking",
           "Current monthly Arcade games, access codes, deadlines, and completion tracking",
-          "Arcade reward tier and live remaining-slot comparison",
+          "Arcade reward tier and reported prize-slot comparison",
           "Arcade Facilitator milestone and syllabus tracking",
         ],
         inLanguage: localeInfo.htmlLang,

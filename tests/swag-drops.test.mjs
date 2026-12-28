@@ -163,23 +163,29 @@ test("homepage and sitemap expose the season-aware swag experience", () => {
   assert.match(sitemap, /swagProductPath/)
 })
 
-test("swag pages expose live remaining prize-slot data", () => {
+test("swag pages distinguish reported remaining slots from total capacity", () => {
   const liveSlots = readRepoFile("components/arcade/live-tier-slots.tsx")
   const seasonPage = readRepoFile("app/swag-drops/2026/page.tsx")
   const detailPage = readRepoFile("app/swag-drops/2026/[slug]/page.tsx")
 
-  assert.match(liveSlots, /ARCADE_MILESTONES_URL/)
-  assert.match(liveSlots, /cache: "no-store"/)
+  assert.match(liveSlots, /loadCurrent2026SlotPayload/)
+  assert.match(liveSlots, /copy\.swagTotalSlots/)
+  assert.match(liveSlots, /copy\.swagSlotUnavailable/)
+  assert.match(liveSlots, /format\(state\.spotsLeft \?\? state\.slots\)/)
   assert.match(liveSlots, /candidate\.spotsLeft/)
   assert.match(liveSlots, /Prize slots left/)
   assert.match(liveSlots, /Prize slots remaining/)
-  assert.match(liveSlots, /Live availability/)
+  assert.match(liveSlots, /copy\.liveSlots/)
+  assert.doesNotMatch(liveSlots, /Loading live data|temporarily unavailable/)
   assert.match(liveSlots, /% left/)
 
   assert.match(seasonPage, /LiveTierSlots/)
-  assert.match(seasonPage, /Swag still unrevealed/)
+  assert.doesNotMatch(seasonPage, /Swag still unrevealed|projectedMystery/)
   assert.match(detailPage, /LiveTierSlots/)
-  assert.match(detailPage, /Eligible tiers & live availability/)
+  assert.match(detailPage, /english\.messages\.swagEligibleTiers/)
+  assert.match(seasonPage, /english\.messages\.swagCapacityNote/)
+  assert.doesNotMatch(seasonPage, /live prize.slot|continuously updated/)
+  assert.doesNotMatch(detailPage, /live prize.slot|Live remaining slots/)
 })
 
 test("season hub exposes a balanced reward board without hiding tier rewards", () => {
@@ -197,9 +203,9 @@ test("season hub exposes a balanced reward board without hiding tier rewards", (
   assert.match(seasonPage, /Google Skills Arcade 2026 swag drops/)
   assert.match(seasonPage, /2026 rewards by tier/)
   assert.match(seasonPage, /Current reward lineup/)
-  assert.match(seasonPage, /Projected package/)
-  assert.match(seasonPage, /Known now/)
-  assert.match(seasonPage, /Swag still unrevealed/)
+  assert.match(seasonPage, /english\.messages\.swagHistoricalReference/)
+  assert.match(seasonPage, /english\.messages\.swagRevealedRewards/)
+  assert.doesNotMatch(seasonPage, /Swag still unrevealed|projectedMystery/)
   assert.match(seasonPage, /Officially promised/)
   assert.doesNotMatch(seasonPage, /title: "Ranger bonus reward"/)
   assert.match(seasonPage, /Legend-only reward/)
@@ -209,14 +215,14 @@ test("season hub exposes a balanced reward board without hiding tier rewards", (
   assert.match(seasonPage, /lg:grid-cols-\[180px_minmax\(0,1fr\)\]/)
   assert.match(
     seasonPage,
-    /lg:grid-cols-\[minmax\(220px,1\.35fr\)_minmax\(115px,\.7fr\)_minmax\(115px,\.7fr\)_minmax\(150px,\.9fr\)_auto\]/,
+    /lg:grid-cols-\[minmax\(220px,1\.35fr\)_minmax\(115px,\.7fr\)_minmax\(150px,\.9fr\)_auto\]/,
   )
   assert.match(seasonPage, /min-w-\[240px\] flex-1/)
   assert.doesNotMatch(seasonPage, /lg:grid-cols-\[170px_minmax\(0,1fr\)_210px\]/)
   assert.doesNotMatch(seasonPage, /Unrevealed item \{index \+ 1\}/)
   assert.doesNotMatch(seasonPage, /auto-rows-fr/)
 
-  assert.match(seasonPage, /Why are package totals marked with ≈\?/)
+  assert.match(seasonPage, /english\.messages\.swagHistoricalNote/)
   assert.match(seasonPage, /Hall of Swag Winners/)
   assert.match(seasonPage, /COMMUNITY_SWAG_GALLERY/)
   assert.match(seasonPage, /Shared by/)
@@ -240,11 +246,11 @@ test("season hub exposes a balanced reward board without hiding tier rewards", (
 
   assert.match(detailPage, /generateStaticParams/)
   assert.match(detailPage, /BreadcrumbList/)
-  assert.match(detailPage, /package outlook/)
+  assert.match(detailPage, /english\.messages\.swagLineupComplete/)
   assert.match(detailPage, /What we know about the \$\{season\} package/)
   assert.match(detailPage, /Historical reference only/)
   assert.match(detailPage, /historicalReferenceItems\.map/)
-  assert.match(detailPage, /projectedRemaining/)
+  assert.doesNotMatch(detailPage, /projectedRemaining|projected rewards|still unrevealed/)
   assert.match(detailPage, /Officially promised/)
   assert.match(detailPage, /Waterfall allocation/)
   assert.match(detailPage, /Official Google reveal/)
