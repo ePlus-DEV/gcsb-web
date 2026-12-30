@@ -12,6 +12,8 @@ export function validatedDeadline(value: string | null | undefined): string | nu
   if (!/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.test(candidate)) {
     return null
   }
+  const date = candidate.slice(0, 10)
+  if (new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) return null
   return Number.isFinite(Date.parse(candidate)) ? candidate : null
 }
 
@@ -54,4 +56,28 @@ export function preferredArcadeDeadline(
 ): ResolvedDeadline {
   if (configured.source === "remote" || configured.source === "env") return configured
   return hub ?? configured
+}
+
+export type HubSchedule = ResolvedDeadline & { starts: string[] }
+
+export function arcadeTarget(
+  configured: ResolvedDeadline,
+  hub: HubSchedule | null,
+  remoteStart: string | null | undefined,
+  now: number,
+): ResolvedDeadline & { upcoming?: boolean } {
+  const start = hub?.starts.find(value => Date.parse(value) > now)
+  if (start) return { deadline: start, source: "hub", upcoming: true }
+  const remote = validatedDeadline(remoteStart)
+  if (remote && Date.parse(remote) > now) {
+    return { deadline: remote, source: "remote", upcoming: true }
+  }
+  // An expired override must not suppress the new active season.
+  const preferred = preferredArcadeDeadline(configured, hub)
+  for (const target of [preferred, hub]) {
+    if (target?.deadline && Date.parse(target.deadline) > now) {
+      return { deadline: target.deadline, source: target.source }
+    }
+  }
+  return { deadline: null, source: preferred.source }
 }

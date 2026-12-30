@@ -7,14 +7,15 @@ import { createPortal } from "react-dom"
 import { useEffect, useMemo, useState } from "react"
 import {
   initialDeadline,
-  preferredArcadeDeadline,
+  arcadeTarget,
+  type HubSchedule,
   resolvedRemoteDeadline,
   type DeadlineSource,
   type ResolvedDeadline,
   validatedDeadline,
 } from "./countdown-deadline"
 import { API_URL } from "./model"
-import { hubSeasonDeadline, LEGACY_ARCADE_DEADLINE } from "./season-contract"
+import { hubSeasonDeadline, LEGACY_ARCADE_DEADLINE, scheduledStarts } from "./season-contract"
 
 const HOST_SELECTOR = ".program-countdown-host"
 const HERO_SELECTOR = ".arcade-hero"
@@ -32,6 +33,8 @@ type ProgramCountdownConfig = {
   deadline: string | null
   deadlineSource: DeadlineSource
   enabled: boolean
+  remoteStart?: string | null
+  upcoming?: boolean
   tone: "orange" | "blue"
 }
 
@@ -217,6 +220,7 @@ async function loadRemotePrograms(
       arcade_season_web_enabled: true,
       countdown_deadline_facilitator: facilitator.deadline ?? "",
       countdown_enabled_facilitator: facilitator.enabled,
+      countdown_start_arcade: "",
       countdown_deadline_arcade: arcade.deadline ?? "",
       countdown_enabled_arcade: arcade.enabled,
     }
@@ -270,6 +274,9 @@ async function loadRemotePrograms(
         },
         {
           ...arcade,
+          remoteStart: remoteDeadline(remoteModule, remoteConfig, "countdown_start_arcade", {
+            deadline: null, source: "unconfigured",
+          }).deadline,
           deadline: arcadeDeadline.deadline,
           deadlineSource: arcadeDeadline.source,
           enabled: remoteBoolean(
@@ -288,7 +295,7 @@ async function loadRemotePrograms(
 }
 
 /** A successful Hub response is authoritative even when no season is active. */
-async function loadHubArcadeDeadline(): Promise<ResolvedDeadline | null> {
+async function loadHubArcadeDeadline(): Promise<HubSchedule | null> {
   try {
     const url = new URL("/api/arcade/seasons", new URL(API_URL, window.location.origin))
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5_000) })
@@ -296,7 +303,7 @@ async function loadHubArcadeDeadline(): Promise<ResolvedDeadline | null> {
     const registry: unknown = await response.json()
     if (!registry || typeof registry !== "object" ||
       !("seasons" in registry) || !Array.isArray(registry.seasons)) return null
-    return { deadline: validatedDeadline(hubSeasonDeadline(registry)), source: "hub" }
+    return { deadline: validatedDeadline(hubSeasonDeadline(registry)), source: "hub", starts: scheduledStarts(registry.seasons) }
   } catch {
     return null
   }
@@ -308,7 +315,7 @@ function countdownParts(deadline: string, nowMs: number): CountdownParts {
     return { days: 0, hours: 0, minutes: 0, seconds: 0, ended: true }
   }
 
-  const diff = deadlineMs - nowMs
+  const diff = Math.ceil((deadlineMs - nowMs) / 1000) * 1000
   if (diff <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0, ended: true }
   }
@@ -356,7 +363,8 @@ function deadlineLabel(deadline: string, locale?: string): string {
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-      timeZoneName: "short",
+      timeZone: deadline.endsWith("Z") ? "UTC" : deadline.slice(-6),
+      timeZoneName: "shortOffset",
     }).format(parsed)
   } catch {
     return parsed.toISOString()
@@ -385,7 +393,10 @@ function ProgramCard({
   nowMs: number
 }) {
   const text = (key: string) => catalog?.additional[`__countdown:${key}`] ?? ""
-  const title = config.id === "facilitator" ? catalog?.messages.facilitatorProgram ?? "" : config.title
+  const waiting = config.id === "arcade" && !config.deadline
+  const title = config.id === "facilitator"
+    ? catalog?.messages.facilitatorProgram ?? ""
+    : config.upcoming || waiting ? text("next") : config.title
   const remaining = config.deadline ? countdownParts(config.deadline, nowMs) : null
   const Icon = config.id === "arcade" ? Gamepad2 : Clock
   const timeParts: Array<{ unit: CountdownUnit; value: number }> = remaining
@@ -401,7 +412,7 @@ function ProgramCard({
     <article
       className={`program-countdown-card tone-${config.tone}${!remaining ? " is-unconfigured" : remaining.ended ? " is-ended" : ""}`}
       data-program={config.id}
-      data-program-state={!remaining ? "unconfigured" : remaining.ended ? "ended" : "active"}
+      data-program-state={config.upcoming ? "scheduled" : waiting ? "waiting" : !remaining ? "unconfigured" : remaining.ended ? "ended" : "active"}
       data-deadline-source={config.deadlineSource}
       aria-label={title}
     >
@@ -409,16 +420,16 @@ function ProgramCard({
         <span className="program-countdown-icon" aria-hidden="true"><Icon /></span>
         <div>
           <strong>{title}</strong>
-          <span><b>{text("deadline")}</b> · {config.deadline ? deadlineLabel(config.deadline, locale) : text("notAnnounced")}</span>
+          {waiting ? <span role="status">{text("pending")}</span> : (
+            <span>
+              {!config.upcoming && <b>{text("deadline")} · </b>}
+              {config.deadline ? <time dateTime={config.deadline}>{deadlineLabel(config.deadline, locale)}</time> : text("notAnnounced")}
+            </span>
+          )}
         </div>
       </div>
 
-      {!remaining ? (
-        <div className="program-countdown-unconfigured" role="status">
-          <strong>{text("unavailable")}</strong>
-          <span>{text("awaiting")}</span>
-        </div>
-      ) : remaining.ended ? (
+      {!remaining ? null : remaining.ended ? (
         <div className="program-countdown-ended" role="status">
           <div className="program-countdown-ended-copy">
             <strong>{catalog?.messages.unavailable}</strong>
@@ -435,16 +446,19 @@ function ProgramCard({
           ) : null}
         </div>
       ) : (
-        <div className="program-countdown-timer" role="timer">
-          {timeParts.map((part, index) => (
-            <div className="program-countdown-part-wrap" key={part.unit}>
-              {index > 0 ? <span className="program-countdown-separator" aria-hidden="true">:</span> : null}
-              <div className="program-countdown-part">
-                <strong>{formatPart(part.value)}</strong>
-                <span>{unitLabel(part.unit, locale)}</span>
+        <div className="program-countdown-clock">
+          {config.upcoming && <b>{text("startsIn")}</b>}
+          <div className="program-countdown-timer" role="timer" dir="ltr">
+            {timeParts.map((part, index) => (
+              <div className="program-countdown-part-wrap" key={part.unit}>
+                {index > 0 ? <span className="program-countdown-separator" aria-hidden="true">:</span> : null}
+                <div className="program-countdown-part">
+                  <strong>{formatPart(part.value)}</strong>
+                  <span>{unitLabel(part.unit, locale)}</span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </article>
@@ -463,7 +477,7 @@ export default function ProgramCountdown() {
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [programs, setPrograms] = useState<ProgramCountdownConfig[]>([])
   const [source, setSource] = useState<CountdownSource>("fallback")
-  const [hubDeadline, setHubDeadline] = useState<ResolvedDeadline | null>(null)
+  const [hubDeadline, setHubDeadline] = useState<HubSchedule | null>(null)
 
   useEffect(() => {
     const hero = document.querySelector<HTMLElement>(HERO_SELECTOR)
@@ -516,40 +530,57 @@ export default function ProgramCountdown() {
       setSource(resolved.source)
     })
 
+    return () => { active = false }
+  }, [])
+
+  const elapsedStart = hubDeadline?.starts.find(start => Date.parse(start) <= nowMs)
+  const remoteStart = programs.find(program => program.id === "arcade")?.remoteStart
+  const remoteStarted = Boolean(remoteStart && Date.parse(remoteStart) <= nowMs)
+
+  useEffect(() => {
+    let active = true
+    let loading = false
     const refreshHubDeadline = () => {
+      if (loading) return
+      loading = true
       void loadHubArcadeDeadline().then((deadline) => {
+        loading = false
         // Keep the last authoritative snapshot on transient errors.
         if (active && deadline !== null) setHubDeadline(deadline)
       })
     }
     refreshHubDeadline()
     const interval = window.setInterval(refreshHubDeadline, 300_000)
+    window.addEventListener("focus", refreshHubDeadline)
 
     return () => {
       active = false
+      window.removeEventListener("focus", refreshHubDeadline)
       window.clearInterval(interval)
     }
-  }, [])
+  }, [elapsedStart, remoteStarted])
 
   const enabledPrograms = useMemo(
-    () => programs.filter((program) => program.enabled).map((program) => {
+    () => [...programs].reverse().filter((program) => program.enabled).map((program) => {
       if (program.id !== "arcade") return program
-      const deadline = preferredArcadeDeadline(
+      const deadline = arcadeTarget(
         { deadline: program.deadline, source: program.deadlineSource },
         hubDeadline,
+        program.remoteStart,
+        nowMs,
       )
-      return { ...program, deadline: deadline.deadline, deadlineSource: deadline.source }
+      return { ...program, upcoming: deadline.upcoming, deadline: deadline.deadline, deadlineSource: deadline.source }
     }),
-    [programs, hubDeadline],
+    [programs, hubDeadline, nowMs],
   )
 
   const usesHubDeadline = enabledPrograms.some((program) => program.deadlineSource === "hub")
-  if (!host || enabledPrograms.length === 0) return null
+  if (!host || !catalog || enabledPrograms.length === 0) return null
 
   return createPortal(
     <section
       className={`program-countdown-grid${enabledPrograms.length === 1 ? " is-single" : ""}`}
-      aria-label={catalog?.additional["__countdown:deadline"]}
+      aria-label={catalog?.messages.programTracker}
       data-config-source={usesHubDeadline ? "hub" : source}
     >
       {enabledPrograms.map((program) => (

@@ -61,6 +61,14 @@ jobs:
           node scripts/verify-swag-theme.mjs
           node scripts/verify-semantic-ui.mjs
 
+      - name: Save countdown desktop and mobile previews
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: countdown-screenshots
+          path: countdown-screenshots/*.png
+          retention-days: 7
+
       - name: Verify default Google Analytics and cookie notice
         run: |
           node scripts/verify-google-analytics-html.mjs \
