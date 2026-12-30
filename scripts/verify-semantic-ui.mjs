@@ -90,6 +90,34 @@ try {
         }
         checks++
       }
+      // Exercise the actual homepage portal with an announced, non-queryable season.
+      const startsAt = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)
+      await page.route("**/api/arcade/seasons", route => route.fulfill({
+        headers: { "Access-Control-Allow-Origin": "*" },
+        json: { seasons: [{
+          id: "fixture", name: "Arcade", status: "scheduled", visible: true,
+          queryEnabled: false, startsAt, timezone: "+05:30",
+        }] },
+      }))
+      await page.goto(server.url + (width === 390 ? "vi/" : ""), { waitUntil: "domcontentloaded" })
+      const card = page.locator('.program-countdown-card[data-program-state="scheduled"]')
+      await card.waitFor({ state: "visible" })
+      assert.equal(await card.locator(".program-countdown-part").count(), 4)
+      assert.equal(await card.locator("time").getAttribute("datetime"), startsAt + "T00:00:00+05:30")
+      assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientWidth <= innerWidth))
+      const notice = page.locator(".cookie-consent-button")
+      if (await notice.isVisible()) await notice.click()
+      const grid = page.locator(".program-countdown-grid")
+      await grid.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }))
+      await page.waitForFunction(() => {
+        const target = document.querySelector(".program-countdown-timer")
+        if (!target) return false
+        const rect = target.getBoundingClientRect()
+        return target.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+      })
+      await grid.screenshot({
+        path: `countdown-screenshots/${theme}-${width}.png`, animations: "disabled",
+      })
       await context.close()
     }
   }
