@@ -105,7 +105,17 @@ try {
       assert.equal(await card.locator(".program-countdown-part").count(), 4)
       assert.equal(await card.locator("time").getAttribute("datetime"), startsAt + "T00:00:00+05:30")
       assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientWidth <= innerWidth))
-      await page.locator(".program-countdown-grid").screenshot({
+      const notice = page.locator(".cookie-consent-button")
+      if (await notice.isVisible()) await notice.click()
+      const grid = page.locator(".program-countdown-grid")
+      await grid.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }))
+      await page.waitForFunction(() => {
+        const target = document.querySelector(".program-countdown-timer")
+        if (!target) return false
+        const rect = target.getBoundingClientRect()
+        return target.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+      })
+      await grid.screenshot({
         path: `countdown-screenshots/${theme}-${width}.png`, animations: "disabled",
       })
       await context.close()

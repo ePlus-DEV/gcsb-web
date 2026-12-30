@@ -2,7 +2,6 @@
 
 import { getWebsiteLocale, loadWebsiteCatalog, type WebsiteCatalog } from "@/lib/website-i18n"
 
-import { Clock, Gamepad2 } from "lucide-react"
 import { createPortal } from "react-dom"
 import { useEffect, useMemo, useState } from "react"
 import {
@@ -398,7 +397,6 @@ function ProgramCard({
     ? catalog?.messages.facilitatorProgram ?? ""
     : config.upcoming || waiting ? text("next") : config.title
   const remaining = config.deadline ? countdownParts(config.deadline, nowMs) : null
-  const Icon = config.id === "arcade" ? Gamepad2 : Clock
   const timeParts: Array<{ unit: CountdownUnit; value: number }> = remaining
     ? [
         { unit: "day", value: remaining.days },
@@ -417,7 +415,21 @@ function ProgramCard({
       aria-label={title}
     >
       <div className="program-countdown-heading">
-        <span className="program-countdown-icon" aria-hidden="true"><Icon /></span>
+        <span className="program-countdown-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {config.id === "arcade" ? (
+              <>
+                <path d="M8 5h8q4 0 5 6l1 6q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6q1-6 5-6Z" />
+                <path d="M6 10.5h4M8 8.5v4M15 11.5h.2M18 9h.2" />
+              </>
+            ) : (
+              <>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </>
+            )}
+          </svg>
+        </span>
         <div>
           <strong>{title}</strong>
           {waiting ? <span role="status">{text("pending")}</span> : (
