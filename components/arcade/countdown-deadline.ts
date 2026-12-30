@@ -1,6 +1,6 @@
 /** Choose deadlines independently; never reuse Arcade's seasonal estimate for Facilitator. */
 export type CountdownProgramId = "facilitator" | "arcade"
-export type DeadlineSource = "env" | "remote" | "hub" | "season-fallback" | "unconfigured"
+export type DeadlineSource = "estimate" | "env" | "remote" | "hub" | "season-fallback" | "unconfigured"
 export type ResolvedDeadline = {
   deadline: string | null
   source: DeadlineSource
@@ -60,6 +60,9 @@ export function preferredArcadeDeadline(
 
 export type HubSchedule = ResolvedDeadline & { starts: string[] }
 
+// Display only. Neither the scoring window nor profile access depends on this estimate.
+export const ESTIMATED_ARCADE_START = "2027-01-05T00:00:00+05:30"
+
 export function arcadeTarget(
   configured: ResolvedDeadline,
   hub: HubSchedule | null,
@@ -78,6 +81,9 @@ export function arcadeTarget(
     if (target?.deadline && Date.parse(target.deadline) > now) {
       return { deadline: target.deadline, source: target.source }
     }
+  }
+  if (now < Date.parse(ESTIMATED_ARCADE_START) && !remote && !hub?.starts.length) {
+    return { deadline: ESTIMATED_ARCADE_START, source: "estimate", upcoming: true }
   }
   return { deadline: null, source: preferred.source }
 }

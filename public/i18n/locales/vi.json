@@ -647,6 +647,7 @@
     "__profileOption:pasteValid": "Nhập liên kết hồ sơ công khai hợp lệ để bật tùy chọn này.",
     "__profileOption:autoFetch": "Tự động cập nhật hồ sơ",
     "__profileOption:autoFetchDescription": "Lấy dữ liệu mới một lần mỗi khi bạn mở trang.",
+    "__countdown:estimated": "Dự kiến",
     "__countdown:next": "Mùa Arcade tiếp theo",
     "__countdown:startsIn": "Bắt đầu sau",
     "__countdown:pending": "Chưa công bố ngày bắt đầu",

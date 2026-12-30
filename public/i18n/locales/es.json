@@ -620,6 +620,7 @@
     "__profileOption:pasteValid": "Pega una URL de perfil público válida para activar esta opción.",
     "__profileOption:autoFetch": "Obtener automáticamente los datos más recientes",
     "__profileOption:autoFetchDescription": "Actualiza una vez el perfil guardado cada vez que se abre esta página.",
+    "__countdown:estimated": "Fecha prevista",
     "__countdown:next": "Próxima temporada de Arcade",
     "__countdown:startsIn": "Empieza en",
     "__countdown:pending": "Fecha de inicio por anunciar",

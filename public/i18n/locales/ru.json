@@ -620,6 +620,7 @@
     "__profileOption:pasteValid": "Вставьте корректную ссылку на публичный профиль, чтобы включить эту настройку.",
     "__profileOption:autoFetch": "Автоматически получать свежие данные",
     "__profileOption:autoFetchDescription": "Обновлять сохранённый профиль один раз при каждом открытии страницы.",
+    "__countdown:estimated": "Ориентировочно",
     "__countdown:next": "Следующий сезон Arcade",
     "__countdown:startsIn": "До начала",
     "__countdown:pending": "Дата начала пока не объявлена",

@@ -72,3 +72,21 @@ test("launch outranks stale deadlines and rolls over without exposing an old end
     assert.equal(arcadeTarget(remote, null, value, launch).deadline, null)
   }
 })
+
+test("January 5 estimate is display-only, superseded by confirmed dates and expires at source midnight", () => {
+  const stale = { deadline: LEGACY_ARCADE_DEADLINE, source: "remote" }
+  const hub = { source: "hub", starts: [], deadline: null }
+  const cutoff = Date.parse("2027-01-04T18:30:00Z")
+  const later = "2027-01-09T00:00:00+05:30"
+  for (const registry of [null, hub]) {
+    assert.deepEqual(arcadeTarget(stale, registry, null, cutoff - 1), {
+      deadline: "2027-01-05T00:00:00+05:30", source: "estimate", upcoming: true,
+    })
+    assert.equal(arcadeTarget(stale, registry, null, cutoff).deadline, null)
+    assert.equal(arcadeTarget(stale, registry, null, cutoff + 365 * 86400000).deadline, null)
+  }
+  assert.equal(arcadeTarget(stale, hub, later, cutoff - 1).source, "remote")
+  assert.equal(arcadeTarget(stale, { ...hub, starts: [later] }, null, cutoff - 1).source, "hub")
+  assert.equal(arcadeTarget(stale, { ...hub, deadline: later }, null, cutoff - 1).deadline, later)
+  assert.equal(arcadeTarget(stale, hub, "2027-01-02T00:00:00Z", cutoff - 1).deadline, null)
+})

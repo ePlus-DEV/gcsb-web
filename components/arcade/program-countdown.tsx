@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react"
 import {
   initialDeadline,
   arcadeTarget,
+  ESTIMATED_ARCADE_START,
   type HubSchedule,
   resolvedRemoteDeadline,
   type DeadlineSource,
@@ -434,6 +435,7 @@ function ProgramCard({
           <strong>{title}</strong>
           {waiting ? <span role="status">{text("pending")}</span> : (
             <span>
+              {config.deadlineSource === "estimate" && <b>{text("estimated")} · </b>}
               {!config.upcoming && <b>{text("deadline")} · </b>}
               {config.deadline ? <time dateTime={config.deadline}>{deadlineLabel(config.deadline, locale)}</time> : text("notAnnounced")}
             </span>
@@ -545,6 +547,7 @@ export default function ProgramCountdown() {
     return () => { active = false }
   }, [])
 
+  const estimateElapsed = nowMs >= Date.parse(ESTIMATED_ARCADE_START)
   const elapsedStart = hubDeadline?.starts.find(start => Date.parse(start) <= nowMs)
   const remoteStart = programs.find(program => program.id === "arcade")?.remoteStart
   const remoteStarted = Boolean(remoteStart && Date.parse(remoteStart) <= nowMs)
@@ -570,7 +573,7 @@ export default function ProgramCountdown() {
       window.removeEventListener("focus", refreshHubDeadline)
       window.clearInterval(interval)
     }
-  }, [elapsedStart, remoteStarted])
+  }, [elapsedStart, remoteStarted, estimateElapsed])
 
   const enabledPrograms = useMemo(
     () => [...programs].reverse().filter((program) => program.enabled).map((program) => {

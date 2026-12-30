@@ -131,8 +131,8 @@ test("production Firebase failures hide history without disabling countdown fall
 })
 
 test("upcoming and pending states use the locale catalog and a separate remote start", () => {
-  for (const key of ["next", "startsIn", "pending"]) assert.ok(countdown.includes(`text("${key}")`))
-  assert.doesNotMatch(countdown, /Next Arcade season|Starts in|Start date not announced/)
+  for (const key of ["next", "startsIn", "pending", "estimated"]) assert.ok(countdown.includes(`text("${key}")`))
+  assert.doesNotMatch(countdown, /Next Arcade season|Starts in|Start date not announced|>Estimated</)
   assert.match(countdown, /"countdown_start_arcade"/)
   assert.match(countdown, /scheduledStarts\(registry.seasons\)/)
 })
