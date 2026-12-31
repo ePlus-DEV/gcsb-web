@@ -50,7 +50,7 @@ import {
   PREVIEW_DEBUG_PROFILE_RESULT,
   PREVIEW_DEBUG_PROFILE_URL,
 } from "@/components/arcade/preview-debug-profile"
-import { FACILITATOR_PARTICIPATION_EVENT, readFacilitatorParticipation } from "@/components/arcade/facilitator-participation"
+import { FACILITATOR_PARTICIPATION_EVENT, participationScope, readFacilitatorParticipation } from "@/components/arcade/facilitator-participation"
 import {
   API_URL,
   ARCADE_MILESTONES_URL,
@@ -417,7 +417,7 @@ export default function RedesignCalculator({
 
   useEffect(() => {
     const syncParticipation = () => {
-      const participationProfileUrl = committedProfileUrl
+      const participationProfileUrl = participationScope(committedProfileUrl, result?.season?.id) ?? committedProfileUrl
       setFacilitatorParticipation({
         profileUrl: participationProfileUrl,
         participating: readFacilitatorParticipation(participationProfileUrl),
@@ -434,7 +434,7 @@ export default function RedesignCalculator({
       window.removeEventListener("storage", syncParticipation)
       window.removeEventListener(FACILITATOR_PARTICIPATION_EVENT, syncParticipation)
     }
-  }, [committedProfileUrl])
+  }, [committedProfileUrl, result?.season?.id])
 
   useEffect(() => {
     let active = true
@@ -550,7 +550,7 @@ export default function RedesignCalculator({
   }, [result])
 
   const facilitatorParticipating =
-    facilitatorParticipation.profileUrl === committedProfileUrl &&
+    facilitatorParticipation.profileUrl === participationScope(committedProfileUrl, result?.season?.id) &&
     facilitatorParticipation.participating
   const basePoints = numeric(result?.arcadePoints?.totalPoints)
   const facilitatorScore = getFacilitatorAdjustedPoints(
@@ -558,9 +558,10 @@ export default function RedesignCalculator({
     {
       games: numeric(result?.faciCounts?.faciGame),
       skills: numeric(result?.faciCounts?.faciSkill),
+      seasonId: result?.season?.id,
       api: result?.facilitator ?? result?.beta?.facilitator,
     },
-    facilitatorParticipating && (!result?.season?.id || result.season.id === "2026"),
+    facilitatorParticipating,
   )
   const facilitatorBonus = facilitatorScore.bonus
   const points = facilitatorScore.totalPoints

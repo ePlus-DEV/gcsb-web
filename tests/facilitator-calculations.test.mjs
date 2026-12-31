@@ -19,7 +19,7 @@ const calculationFunctions = sliceBetween(
 )
 const milestoneStateSource = sliceBetween(
   source,
-  "  const completedMilestones =",
+  '  const legacy = !result?.season?.id',
   "\n  const overallArcadePoints =",
 )
 
@@ -132,4 +132,12 @@ test("the panel respects zero and does not double-count server awards", () => {
     const state = calculations.evaluateFacilitatorState({ games: 12, skills: 66 }, true, { facilitator })
     assert.equal(state.appliedMilestoneBonus, 0)
   }
+})
+
+test("future seasons use only their own thresholds and group size", () => {
+  const counts = { games: 12, skills: 66 }
+  const season = { id: "2028-s2" }
+  assert.equal(calculations.evaluateFacilitatorState(counts, true, { season }).appliedMilestoneBonus, 0)
+  assert.equal(calculations.evaluateFacilitatorState(counts, true, { season, facilitator: { milestoneBonusPoints: 7 } }).appliedMilestoneBonus, 7)
+  assert.equal(calculations.regularArcadePointsForActivities({ games: 1, skills: 5 }, { skillGroup: 3, skillAward: 4 }), 5)
 })

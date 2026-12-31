@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { getFacilitatorAdjustedPoints } from "@/components/arcade/facilitator-points"
 import {
   readFacilitatorParticipation,
+  participationScope,
   writeFacilitatorParticipation,
 } from "@/components/arcade/facilitator-participation"
 import {
@@ -160,16 +161,16 @@ function writeBonusMilestoneCompleted(profileUrl: string, completed: boolean): v
   }
 }
 
-function readFacilitatorSelection(profileUrl: string): WidgetFacilitatorSelection {
+function readFacilitatorSelection(profileUrl: string, season?: string): WidgetFacilitatorSelection {
   if (!isValidProfileUrl(profileUrl)) {
     return { participating: false, bonusMilestoneCompleted: false }
   }
 
-  const participating = readFacilitatorParticipation(profileUrl)
+  const participating = readFacilitatorParticipation(participationScope(profileUrl, season))
   return {
     participating,
     bonusMilestoneCompleted:
-      participating && readBonusMilestoneCompleted(profileUrl),
+      (!season || season === "2026") && participating && readBonusMilestoneCompleted(profileUrl),
   }
 }
 
@@ -267,6 +268,10 @@ export default function ArcadeEmbedWidget() {
         if (!resultMatchesSeason(payload, season)) throw new Error("Hub returned a different season.")
 
         setProfileUrl(normalized)
+        if (payload.season?.id && payload.season.id !== "2026") {
+          setParticipating(readFacilitatorSelection(normalized, payload.season.id).participating)
+          setBonusMilestoneCompleted(false)
+        }
         setResult(payload)
 
         try {
@@ -295,10 +300,12 @@ export default function ArcadeEmbedWidget() {
     const seasonsController = new AbortController()
     const requested = params.get("season") || storedSeasonChoice()
     const initialRequest = requestIdRef.current
+    let initialPeriod: string | undefined
     const ready = loadArcadeSeasons(seasonsController.signal).then(catalog => {
       if (seasonsController.signal.aborted) return null
       setSeasonCatalog(catalog)
       const pin = resolveChoice(catalog, requested)
+      initialPeriod = pin || catalog.defaultId
       if (!catalog.historyDisabled && !params.has("season") && requested !== pin) persistSeasonChoice(pin)
       setSelectedSeason(pin)
       if (!catalog.historyDisabled && params.get("season") && !catalog.options.some(s => s.id === requested)) {
@@ -332,6 +339,9 @@ export default function ArcadeEmbedWidget() {
         if (initialSeason === null || seasonsController.signal.aborted || requestIdRef.current !== initialRequest) return
         initialCheckTimer = window.setTimeout(() => {
           if (requestIdRef.current !== initialRequest) return
+          const selection = readFacilitatorSelection(initialProfileUrl, initialPeriod)
+          setParticipating(selection.participating)
+          setBonusMilestoneCompleted(selection.bonusMilestoneCompleted)
           void analyzeProfile(initialProfileUrl, selection, initialSeason)
         }, 0)
       })
@@ -346,7 +356,9 @@ export default function ArcadeEmbedWidget() {
 
   const normalizedProfileUrl = normalizeProfileUrl(profileUrl)
   const hasValidProfileUrl = isValidProfileUrl(normalizedProfileUrl)
-  const confirmedBonusMilestone = participating && bonusMilestoneCompleted
+  const period = selectedSeason || seasonCatalog?.defaultId || result?.season?.id
+  const legacyBonus = !period || period === "2026"
+  const confirmedBonusMilestone = legacyBonus && participating && bonusMilestoneCompleted
   const basePoints = numeric(result?.arcadePoints?.totalPoints)
   const facilitatorScore = result
     ? getFacilitatorAdjustedPoints(
@@ -354,9 +366,10 @@ export default function ArcadeEmbedWidget() {
         {
           games: numeric(result.faciCounts?.faciGame),
           skills: numeric(result.faciCounts?.faciSkill),
+          seasonId: result.season?.id,
           api: result.facilitator ?? result.beta?.facilitator,
         },
-        participating && (!result.season?.id || result.season.id === "2026"),
+        participating,
         confirmedBonusMilestone && (!result.season?.id || result.season.id === "2026"),
       )
     : null
@@ -376,7 +389,7 @@ export default function ArcadeEmbedWidget() {
   function updateProfileUrl(value: string) {
     setProfileUrl(value)
     const normalized = normalizeProfileUrl(value)
-    const selection = readFacilitatorSelection(normalized)
+    const selection = readFacilitatorSelection(normalized, period)
     setParticipating(selection.participating)
     setBonusMilestoneCompleted(selection.bonusMilestoneCompleted)
   }
@@ -385,11 +398,11 @@ export default function ArcadeEmbedWidget() {
     if (!hasValidProfileUrl) return
 
     setParticipating(nextParticipating)
-    writeFacilitatorParticipation(normalizedProfileUrl, nextParticipating)
+    writeFacilitatorParticipation(participationScope(normalizedProfileUrl, period), nextParticipating)
 
     if (!nextParticipating) {
       setBonusMilestoneCompleted(false)
-      writeBonusMilestoneCompleted(normalizedProfileUrl, false)
+      if (legacyBonus) writeBonusMilestoneCompleted(normalizedProfileUrl, false)
     }
   }
 
@@ -397,7 +410,7 @@ export default function ArcadeEmbedWidget() {
     if (!hasValidProfileUrl || !participating) return
 
     setBonusMilestoneCompleted(nextCompleted)
-    writeBonusMilestoneCompleted(normalizedProfileUrl, nextCompleted)
+    if (legacyBonus) writeBonusMilestoneCompleted(normalizedProfileUrl, nextCompleted)
   }
 
   async function checkScore() {
@@ -412,8 +425,8 @@ export default function ArcadeEmbedWidget() {
       return
     }
 
-    writeFacilitatorParticipation(normalized, participating)
-    writeBonusMilestoneCompleted(normalized, confirmedBonusMilestone)
+    writeFacilitatorParticipation(participationScope(normalized, period), participating)
+    if (legacyBonus) writeBonusMilestoneCompleted(normalized, confirmedBonusMilestone)
 
     await analyzeProfile(normalized, {
       participating,
@@ -424,6 +437,9 @@ export default function ArcadeEmbedWidget() {
   function changeWidgetSeason(season: string) {
     requestIdRef.current += 1
     setLoading(false)
+    const choice = readFacilitatorSelection(normalizeProfileUrl(profileUrl), season || seasonCatalog?.defaultId)
+    setParticipating(choice.participating)
+    setBonusMilestoneCompleted(choice.bonusMilestoneCompleted)
     setSelectedSeason(season)
     persistSeasonChoice(season)
     setResult(loadSeasonSnapshot(normalizeProfileUrl(profileUrl), season))
@@ -537,7 +553,7 @@ export default function ArcadeEmbedWidget() {
                   <input
                     type="checkbox"
                     checked={bonusMilestoneCompleted}
-                    disabled={!hasValidProfileUrl || !participating || loading}
+                    disabled={!legacyBonus || !hasValidProfileUrl || !participating || loading}
                     onChange={(event) => updateBonusMilestone(event.target.checked)}
                   />
                   <span>

@@ -1,6 +1,7 @@
 export type FacilitatorCounts = {
   games: number
   skills: number
+  seasonId?: string
   api?: BonusMilestoneMetadata
 }
 
@@ -66,6 +67,7 @@ export function getHighestFacilitatorMilestone(
 export function getFacilitatorMilestoneBonus(counts: FacilitatorCounts): number {
   const value = counts.api?.milestoneBonusPoints ?? counts.api?.estimatedBonusPoints
   if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value
+  if (counts.seasonId && counts.seasonId !== '2026') return 0
   return getHighestFacilitatorMilestone(counts)?.bonus ?? 0
 }
 
@@ -156,14 +158,17 @@ export function getFacilitatorAdjustedPoints(
   basePoints: number,
   counts: FacilitatorCounts,
   participating: boolean,
-  bonusMilestoneCompleted = readRuntimeBonusMilestoneCompletion(),
+  bonusMilestoneCompleted?: boolean,
 ) {
   const eligible = participating && counts.api?.bonusIncludedInTotal !== true
   const milestoneBonus = eligible ? getFacilitatorMilestoneBonus(counts) : 0
-  const bonusMilestone =
-    eligible && bonusMilestoneCompleted
-      ? readRuntimeBonusMilestonePoints(bonusMilestoneCompleted, counts.api)
-      : 0
+  // Never use a previous season's local confirmation or fixed bonus in a new cohort.
+  const legacy = !counts.seasonId || counts.seasonId === "2026"
+  const applied = counts.api?.bonusMilestonePoints
+  const bonusMilestone = !eligible ? 0 : legacy
+    ? readRuntimeBonusMilestonePoints(bonusMilestoneCompleted ?? readRuntimeBonusMilestoneCompletion(), counts.api)
+    : counts.api?.bonusMilestoneEnabled === true && counts.api.bonusMilestoneCompleted === true &&
+      typeof applied === "number" && Number.isFinite(applied) && applied >= 0 ? applied : 0
   const bonus = milestoneBonus + bonusMilestone
 
   return {
