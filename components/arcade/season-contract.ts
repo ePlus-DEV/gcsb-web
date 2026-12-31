@@ -1,5 +1,6 @@
 /** Additive types shared by score responses and the public Hub registry. */
 export type ArcadeSeasonMetadata = {
+  scoringRules?: { firstOnly: boolean; skillGroup: number; skillAward: number }
   id: string
   name: string
   startsAt: string

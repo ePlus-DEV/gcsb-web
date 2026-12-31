@@ -202,7 +202,7 @@ export default function FacilitatorBonusMilestoneControl({
     const syncScoreSummary = () => {
       const dashboard = readActiveDashboard()
       const result = dashboard?.result
-      if (!result) return
+      if (!result || (result.season?.id && result.season.id !== '2026')) return
 
       const score = getFacilitatorAdjustedPoints(
         numeric(result.arcadePoints?.totalPoints),

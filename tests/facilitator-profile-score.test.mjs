@@ -171,3 +171,11 @@ test("API bonus wins even when zero and is only added once", () => {
   assert.equal(score({ estimatedBonusPoints: 5, bonusMilestoneCompleted: true, bonusMilestonePoints: 7 }).totalPoints, 62)
   assert.equal(score({ milestoneBonusPoints: 15, bonusIncludedInTotal: true }).totalPoints, 50)
 })
+
+test("new periods never inherit the old profile's bonus or manual flag", () => {
+  const counts = { games: 12, skills: 66, seasonId: "2028-s2" }
+  assert.equal(facilitator.getFacilitatorAdjustedPoints(3, counts, true, true).totalPoints, 3)
+  const api = { milestoneBonusPoints: 7, bonusMilestoneEnabled: true, bonusMilestoneCompleted: true, bonusMilestonePoints: 2 }
+  assert.equal(facilitator.getFacilitatorAdjustedPoints(3, { ...counts, api }, true).totalPoints, 12)
+  assert.equal(facilitator.getFacilitatorAdjustedPoints(3, { ...counts, api }, false).totalPoints, 3)
+})

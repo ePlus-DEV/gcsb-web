@@ -30,3 +30,15 @@ test("history off follows the Hub default even with a saved old season", () => {
   assert.equal(resolveChoice(disabled, old.id), "")
   assert.equal(resolveChoice(applyHistoryPolicy(catalog, true), old.id), old.id)
 })
+
+test("facilitator settings keep 2026 keys and isolate each later season and profile", () => {
+  const { participationScope, getFacilitatorParticipationStorageKey: key } =
+    evaluateTypeScript(readRepoFile("components/arcade/facilitator-participation.ts"))
+  const profile = "https://www.skills.google/public_profiles/a"
+  const scoped = (season, url = profile) => key(participationScope(url, season))
+  assert.equal(scoped("2026"), key(profile))
+  assert.notEqual(scoped("2027-s1"), key(profile))
+  assert.notEqual(scoped("2027-s1"), scoped("2027-s2"))
+  assert.notEqual(scoped("2027-s1"), scoped("2027-s1", profile + "b"))
+  assert.equal(scoped("2027-s1"), scoped("2027-s1", profile + "/"))
+})

@@ -31,7 +31,7 @@ import {
 import { getFacilitatorMilestoneBonus } from "./facilitator-points"
 import { DASHBOARD_STORAGE_KEY, formatNumber, numeric } from "./model"
 import { DASHBOARD_CHANGE_EVENT, readActiveDashboard, observeDashboardMode, type StoredDashboard } from "./dashboard-state"
-import { FACILITATOR_PARTICIPATION_EVENT, getFacilitatorParticipationStorageKey, readFacilitatorParticipation, writeFacilitatorParticipation } from "./facilitator-participation"
+import { FACILITATOR_PARTICIPATION_EVENT, getFacilitatorParticipationStorageKey, participationScope, readFacilitatorParticipation, writeFacilitatorParticipation } from "./facilitator-participation"
 
 const BONUS_MILESTONE_POINTS = 10
 const BONUS_GUIDE_URL =
@@ -109,13 +109,16 @@ type EvaluatedSyllabus = ReturnType<typeof evaluateFacilitatorSyllabus>
 
 function milestoneComplete(
   counts: Counts,
-  target: (typeof MILESTONES)[number]["requirements"],
+  target: Counts,
 ): boolean {
   return counts.games >= target.games && counts.skills >= target.skills
 }
 
-function regularArcadePointsForActivities(counts: Counts): number {
-  return counts.games + Math.floor(counts.skills / 2)
+function regularArcadePointsForActivities(counts: Counts, rules?: { skillGroup: number; skillAward: number }): number {
+  const size = rules?.skillGroup ?? 2
+  const award = rules?.skillAward ?? 1
+  if (!Number.isSafeInteger(size) || size < 1 || !Number.isFinite(award) || award < 0) return counts.games
+  return counts.games + Math.floor(counts.skills / size) * award
 }
 
 function percentage(current: number, target: number): number {
@@ -124,7 +127,7 @@ function percentage(current: number, target: number): number {
 
 function milestoneProgress(
   counts: Counts,
-  target: (typeof MILESTONES)[number]["requirements"],
+  target: Counts,
 ) {
   const completed =
     Math.min(counts.games, target.games) + Math.min(counts.skills, target.skills)
@@ -204,12 +207,11 @@ export default function FacilitatorPanel() {
     }
   }, [])
 
-  const participationStorageKey = getFacilitatorParticipationStorageKey(
-    dashboard?.profileUrl,
-  )
+  const scope = participationScope(dashboard?.profileUrl, dashboard?.result?.season?.id)
+  const participationStorageKey = getFacilitatorParticipationStorageKey(scope)
 
   useEffect(() => {
-    const sync = () => setIsParticipating(readFacilitatorParticipation(dashboard?.profileUrl))
+    const sync = () => setIsParticipating(readFacilitatorParticipation(scope))
     const onStorage = (event: StorageEvent) => {
       if (event.key === participationStorageKey || event.key === null) sync()
     }
@@ -222,7 +224,7 @@ export default function FacilitatorPanel() {
       window.removeEventListener("storage", onStorage)
       window.removeEventListener("focus", sync)
     }
-  }, [dashboard?.profileUrl, participationStorageKey])
+  }, [scope, participationStorageKey])
 
   useEffect(() => {
     if (!open) return
@@ -319,21 +321,29 @@ export default function FacilitatorPanel() {
     return statusMatches && trackMatches && searchMatches
   })
 
-  const completedMilestones = MILESTONES.filter((item) =>
+  const legacy = !result?.season?.id || result.season.id === "2026"
+  const api = result?.facilitator ?? result?.beta?.facilitator
+  const milestones = legacy ? [...MILESTONES] : (api?.milestones ?? []).map((rule, index) => ({
+    id: rule.id, label: MILESTONES.find(item => item.id === rule.id.replace(/^milestone_/, ""))?.label ?? rule.id,
+    color: MILESTONES[index % MILESTONES.length].color,
+    requirements: { games: rule.games, skills: rule.skillBadges },
+    bonus: rule.bonusPoints, basePoints: rule.basePoints,
+  }))
+  const completedMilestones = milestones.filter((item) =>
     milestoneComplete(counts, item.requirements),
   )
   const currentMilestone = completedMilestones.at(-1) ?? null
   const nextMilestone =
-    MILESTONES.find((item) => !milestoneComplete(counts, item.requirements)) ??
-    MILESTONES.at(-1)!
-  const api = result?.facilitator ?? result?.beta?.facilitator
-  const milestoneBonus = api?.bonusIncludedInTotal || (result?.season?.id && result.season.id !== "2026")
-    ? 0
-    : getFacilitatorMilestoneBonus({ ...counts, api })
+    milestones.find((item) => !milestoneComplete(counts, item.requirements)) ??
+    milestones.at(-1) ?? MILESTONES.at(-1)!
+  const milestoneBonus = api?.bonusIncludedInTotal ? 0
+    : getFacilitatorMilestoneBonus({ ...counts, api, seasonId: result?.season?.id })
   const appliedMilestoneBonus = isParticipating ? milestoneBonus : 0
   const overallArcadePoints = numeric(result?.arcadePoints?.totalPoints)
-  const estimatedTotal = overallArcadePoints + appliedMilestoneBonus
-  const hasFacilitatorData = Boolean(result?.faciCounts)
+  const confirmed = !legacy && isParticipating && !api?.bonusIncludedInTotal &&
+    api?.bonusMilestoneEnabled && api.bonusMilestoneCompleted ? numeric(api.bonusMilestonePoints) : 0
+  const estimatedTotal = overallArcadePoints + appliedMilestoneBonus + confirmed
+  const hasFacilitatorData = Boolean(result?.faciCounts && milestones.length)
   const completedUltimate = currentMilestone?.id === "ultimate"
   const completedMilestoneOne = milestoneComplete(
     counts,
@@ -368,7 +378,7 @@ export default function FacilitatorPanel() {
   const updateParticipation = (participating: boolean) => {
     setIsParticipating(participating)
 
-    writeFacilitatorParticipation(dashboard?.profileUrl, participating)
+    writeFacilitatorParticipation(scope, participating)
   }
 
   const goToCalculator = () => {
@@ -414,7 +424,7 @@ export default function FacilitatorPanel() {
             {!result
               ? "Program tracker"
               : isParticipating
-                ? `+${milestoneBonus} bonus · ${missingCount} badges left`
+                ? legacy ? `+${milestoneBonus} bonus · ${missingCount} badges left` : `+${formatNumber(milestoneBonus + confirmed)}`
                 : "Enable to include bonus points"}
           </small>
         </span>
@@ -496,7 +506,7 @@ export default function FacilitatorPanel() {
                     <span>Facilitator bonus</span>
                     <strong>
                       {isParticipating
-                        ? `+${formatNumber(milestoneBonus)}`
+                        ? `+${formatNumber(milestoneBonus + confirmed)}`
                         : "Off"}
                     </strong>
                     <small>
@@ -508,11 +518,11 @@ export default function FacilitatorPanel() {
                   <article className="is-total">
                     <span>Estimated total after bonus</span>
                     <strong>{formatNumber(estimatedTotal)}</strong>
-                    <small>
+                    {legacy && <small>
                       {isParticipating
                         ? "Optional +10 Bonus Milestone not included"
                         : "No Facilitator bonus included"}
-                    </small>
+                    </small>}
                   </article>
                 </div>
 
@@ -535,7 +545,7 @@ export default function FacilitatorPanel() {
                   </div>
                 ) : null}
 
-                <SyllabusSection
+                {legacy && <SyllabusSection
                   syllabus={syllabus}
                   visibleBadges={visibleBadges}
                   completedCount={completedCount}
@@ -546,9 +556,9 @@ export default function FacilitatorPanel() {
                   setTrackFilter={setTrackFilter}
                   setStatusFilter={setStatusFilter}
                   setSearch={setSearch}
-                />
+                />}
 
-                <section className="facilitator-section">
+                {milestones.length > 0 && <><section className="facilitator-section">
                   <div className="facilitator-section-title">
                     <div>
                       <h3>Milestone progress</h3>
@@ -592,14 +602,14 @@ export default function FacilitatorPanel() {
                     </div>
                   </div>
                   <div className="facilitator-milestones">
-                    {MILESTONES.map((milestone) => {
+                    {milestones.map((milestone) => {
                       const completed = milestoneComplete(
                         counts,
                         milestone.requirements,
                       )
                       const current = currentMilestone?.id === milestone.id
-                      const regularPoints = regularArcadePointsForActivities(
-                        milestone.requirements,
+                      const regularPoints = "basePoints" in milestone ? milestone.basePoints : regularArcadePointsForActivities(
+                        milestone.requirements, result?.season?.scoringRules,
                       )
                       const progress = milestoneProgress(
                         counts,
@@ -672,9 +682,9 @@ export default function FacilitatorPanel() {
                       )
                     })}
                   </div>
-                </section>
+                </section></>}
 
-                <BonusMilestoneSection
+                {legacy && <><BonusMilestoneSection
                   completedBonusProfileChecks={completedBonusProfileChecks}
                   hasGearSignupBadge={hasGearSignupBadge}
                   hasArcadeGearBadge={hasArcadeGearBadge}
@@ -692,7 +702,7 @@ export default function FacilitatorPanel() {
                   {BONUS_MILESTONE_POINTS} after Google verifies the submitted
                   form. Final recognition remains subject to Google&apos;s program
                   records.
-                </p>
+                </p></>}
               </div>
             )}
           </section>

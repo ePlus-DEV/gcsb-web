@@ -61,3 +61,8 @@ export function writeFacilitatorParticipation(
     ),
   )
 }
+
+/** Keep existing 2026 keys while isolating future profile choices. */
+export function participationScope(profile: string | undefined, season?: string) {
+  return season && season !== "2026" ? normalizeFacilitatorProfileUrl(profile) + "::" + season : profile
+}
