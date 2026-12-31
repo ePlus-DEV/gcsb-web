@@ -558,7 +558,7 @@ export default function FacilitatorPanel() {
                   setSearch={setSearch}
                 />}
 
-                {milestones.length > 0 && <section className="facilitator-section">
+                {milestones.length > 0 && <><section className="facilitator-section">
                   <div className="facilitator-section-title">
                     <div>
                       <h3>Milestone progress</h3>
@@ -682,7 +682,7 @@ export default function FacilitatorPanel() {
                       )
                     })}
                   </div>
-                </section>}
+                </section></>}
 
                 {legacy && <><BonusMilestoneSection
                   completedBonusProfileChecks={completedBonusProfileChecks}

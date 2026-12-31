@@ -124,15 +124,15 @@ test("widget requires Facilitator participation and explicit Bonus Milestone con
   )
   assert.match(
     widgetComponent,
-    /const confirmedBonusMilestone = participating && bonusMilestoneCompleted/,
+    /const confirmedBonusMilestone = legacyBonus && participating && bonusMilestoneCompleted/,
   )
   assert.match(
     widgetComponent,
-    /disabled={!hasValidProfileUrl \|\| !participating \|\| loading}/,
+    /disabled={!legacyBonus \|\| !hasValidProfileUrl \|\| !participating \|\| loading}/,
   )
   assert.match(
     widgetComponent,
-    /participating && \(!result\.season\?\.id \|\| result\.season\.id === "2026"\),\s*confirmedBonusMilestone && \(!result\.season\?\.id \|\| result\.season\.id === "2026"\),/,
+    /participating,\s*confirmedBonusMilestone && \(!result\.season\?\.id \|\| result\.season\.id === "2026"\),/,
   )
 })
 
